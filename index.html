@@ -113,6 +113,8 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
 .a4 .foto{max-width:220px;max-height:160px;margin:4px 0}
 .a4 .ass{margin-top:44px;text-align:center}
 .a4 .ass div{border-top:1px solid #111;display:inline-block;padding-top:4px;min-width:280px}
+.rec{font:13px/1.45 Arial,Helvetica,sans-serif}.rec h4{font:800 18px Arial,sans-serif;margin:8px 0}.rec .cab td{border:0;padding:2px 4px;font-size:14px}.rec .rcb{margin:10px 0 4px}.rec .sigs{display:grid;grid-template-columns:3fr 2fr;gap:18px;margin:6px 0 10px}.rec .sigs>div{text-align:center}.rec .sigs img{max-height:70px;max-width:100%;display:block;margin:0 auto}.rec .sigs span{display:block;border-top:1px solid #111;font-size:13px}.rec .docid{height:70px;display:flex;align-items:flex-end;justify-content:center;font-size:15px}.rec .cks{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:11.5px;font-weight:700}.rec .ck{display:flex;gap:6px;margin:2px 0}.rec .ck span{display:inline-block;width:14px;height:14px;border:1px solid #111;text-align:center;line-height:13px;font-size:11px;flex:none}.rec .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.rec .slot{border-bottom:1px solid #111;padding-bottom:6px;font-size:12.5px}.rec .slot .m2{color:#444;font-size:11px}.rec .cert{font-weight:700;text-align:left}
+@media(max-width:600px){.rec .cks,.rec .slots{grid-template-columns:1fr}}
 .a4 .cod{font:11px Inter,sans-serif;color:#444;margin-top:24px;border-top:1px dashed #999;padding-top:6px}
 @media(max-width:600px){.a4{padding:22px 18px;font-size:14px}}
 @media print{
@@ -178,7 +180,9 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
     <label>Protocolo (prenotação) nº *<input id="f_prot" required inputmode="numeric"></label>
     <label>Data do protocolo *<input id="f_apres" type="date" required></label>
     <label>Registro nº<input id="f_reg" inputmode="numeric"></label>
-    <label>Apresentante / requerente<input id="f_req"></label>
+    <label>Data do registro<input id="f_dreg" type="date"></label>
+    <label>Notificante<input id="f_notif"></label>
+    <label>Apresentante<input id="f_req"></label>
    </div>
    <h3>Destinatário</h3>
    <div class="g">
@@ -270,7 +274,7 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
 <div id="login"><div class="lwrap"><img src="https://oritdpjnovohorizonte.com.br/wp-content/uploads/2025/11/cropped-nova-logo_Novo-Horizonte-SP-scaled-2.png" alt="Registro de Imóveis · Novo Horizonte" onerror="this.style.display='none'"><p id="lgOf" style="color:#fff;text-align:center;margin:-6px 0 16px;font:600 14px Arial,sans-serif"></p><div class="sheet" id="loginBox"></div></div></div>
 <div id="ov"><div class="sheet" id="ovc"></div></div>
 <div id="ask"><div class="sheet" style="max-width:440px"><p id="askTxt" style="font-weight:600"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="askNo">Cancelar</button><button class="btn p" id="askYes">Confirmar</button></div></div></div>
-<div id="cert"><div class="wrap"><div class="bar"><button class="btn p" id="cPrint">Imprimir / salvar PDF</button><button class="btn" id="cCopy">Copiar texto</button><button class="btn" id="cClose">Fechar</button></div><div class="a4" id="certDoc"></div></div></div>
+<div id="cert"><div class="wrap"><div class="bar"><span id="cTabs"></span><button class="btn p" id="cPrint">Imprimir / salvar PDF</button><button class="btn" id="cCopy">Copiar texto</button><button class="btn" id="cClose">Fechar</button></div><div class="a4" id="certDoc"></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -280,7 +284,7 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
 const PER={manha:{n:'Manhã',ini:8,fim:12},tarde:{n:'Tarde',ini:12,fim:18},noite:{n:'Noite',ini:18,fim:20}};
 const PORD=['manha','tarde','noite'];
 const CIDADES={'Novo Horizonte':[-21.4677,-49.2208],'Itajobi':[-21.3176,-49.0545],'Marapoama':[-21.2585,-49.1301]};
-const MOT_NEG=['Ninguém atendeu / imóvel fechado','Destinatário ausente (informado por terceiro)','Destinatário mudou-se','Destinatário desconhecido no endereço','Endereço não localizado / inexistente','Imóvel desocupado','Destinatário falecido (informado por terceiro)','Outro'];
+const MOT_NEG=['Não foi localizado (ninguém atendeu / ausente)','Mudou-se','Desconhecido','Endereço insuficiente','Número indicado inexistente ou não localizado','Não mais reside ou trabalha no endereço indicado','Mudou-se para local incerto e não sabido','Outro'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const DOW=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const DEF_CFG={serventia:'Oficial de Registro de Imóveis, Títulos e Documentos e Civil das Pessoas Jurídicas da Comarca de Novo Horizonte',subt:'Novo Horizonte, Estado de São Paulo · CNS 120.683',endereco:'Rua Octaviano Marcondes, 390, Centro, Novo Horizonte/SP, CEP 14.960-024',tel:'(17) 3543-2488',oficial:'Henrique Quirino Rabelo',baseLat:-21.4677,baseLng:-49.2208,intervalo:3,raio:80,prazo1:15,prazoFinal:30,minTent:3};
@@ -381,6 +385,7 @@ function situacao(n){
  const H=hoje();
  if(n.status==='positiva')return n.certidao?{t:'Cumprida (positiva)',c:'ok',fim:1}:{t:'Recebida · falta gerar a certidão',c:'warn'};
  if(n.status==='negativa')return{t:'Inexitosa (negativa)',c:'bad',fim:1};
+ if(n.status==='retirada')return{t:'Retirada a pedido do notificante',c:'warn',fim:1};
  if(n.status==='aguardando'){return H>=n.liberacao?{t:'Apta à certidão negativa',c:'bad',apta:1}:{t:'Aguarda 30 dias (libera '+br(n.liberacao)+')',c:'warn'}}
  const lim=addD(n.apresentacao,+db.cfg.prazo1);
  if(!n.tentativas.length&&H>lim)return{t:'1ª diligência fora do prazo',c:'bad'};
@@ -526,7 +531,7 @@ $('#f_tipo').onchange=()=>{$('#l_rep').style.display=$('#f_tipo').value==='PJ'?'
 function prazoTxt(){const a=$('#f_apres').value;if(!a){$('#f_prazo').textContent='';return}const lim=addD(a,+db.cfg.prazo1);const d1=$('#f_d1').value;$('#f_prazo').innerHTML='Prazo da 1ª diligência: até <b>'+br(lim)+'</b>. Resultado só pode ser certificado a partir de <b>'+br(addD(a,+db.cfg.prazoFinal))+'</b> (30 dias), salvo entrega positiva.'+(d1&&d1>lim?' <span class="pill bad">data agendada passa do prazo</span>':'')}
 ['f_apres','f_d1'].forEach(i=>$('#'+i).addEventListener('change',prazoTxt));
 function resetForm(){$('#fNova').reset();if(typeof limparOCR==='function')limparOCR();editId=null;$('#ftitle').textContent='Lançar notificação';$('#bCancelEd').style.display='none';$('#bSalvar').textContent='Salvar e localizar no mapa';const H=hoje();$('#f_apres').value=H;let d=H;if(pd(d).getDay()===0)d=addD(d,1);$('#f_d1').value=d;$('#f_p1').value=perDe(new Date().getHours());$('#l_rep').style.display='none';prazoTxt()}
-const FM={f_prot:'protocolo',f_apres:'apresentacao',f_reg:'registro',f_req:'requerente',f_nome:'nome',f_tipo:'tipo',f_doc:'doc',f_rep:'representante',f_tel:'tel',f_end:'endereco',f_comp:'complemento',f_bai:'bairro',f_cid:'cidade',f_cep:'cep',f_obs:'obs'};
+const FM={f_prot:'protocolo',f_apres:'apresentacao',f_reg:'registro',f_dreg:'dataRegistro',f_notif:'notificante',f_req:'requerente',f_nome:'nome',f_tipo:'tipo',f_doc:'doc',f_rep:'representante',f_tel:'tel',f_end:'endereco',f_comp:'complemento',f_bai:'bairro',f_cid:'cidade',f_cep:'cep',f_obs:'obs'};
 function fillForm(n){for(const[k,v]of Object.entries(FM))$('#'+k).value=n[v]||'';$('#f_d1').value=n.proxima?n.proxima.data:'';$('#f_p1').value=n.proxima?n.proxima.periodo:'manha';$('#ftitle').textContent='Editar protocolo '+n.protocolo;$('#bCancelEd').style.display='';$('#bSalvar').textContent='Salvar alterações';$('#l_rep').style.display=n.tipo==='PJ'?'':'none';prazoTxt()}
 $('#bCancelEd').onclick=()=>{editId=null;show('lista')};
 $('#fNova').onsubmit=async e=>{
@@ -594,6 +599,14 @@ function extrairDados(raw){
   if(rest.length>=2){out.complemento=titulo(rest.slice(0,-1).join(', '));out.bairro=titulo(rest[rest.length-1])}else if(rest.length===1){if(/frente|fundos|apto|apartamento|casa|bloco|sala|lote|quadra/i.test(rest[0]))out.complemento=titulo(rest[0]);else out.bairro=titulo(rest[0])}
   delete out._end;
  }
+ if(m=flat.match(/Data\s+Registro\s*:?\s*(\d{2})\/(\d{2})\/(\d{4})/i)||flat.match(/registrad[oa][^]{0,160}?sob\s+n[º°o.]*\s*:?\s*[\d.]+\s+em\s+(\d{2})\/(\d{2})\/(\d{4})/i))out.dataRegistro=m[3]+'-'+m[2]+'-'+m[1];
+ if(!out.apresentacao&&(m=flat.match(/Data\s+Recep[çc][ãa]o\s*:?\s*(\d{2})\/(\d{2})\/(\d{4})/i)))out.apresentacao=m[3]+'-'+m[2]+'-'+m[1];
+ if(!out.registro&&(m=flat.match(/Regist\w{0,4}\s*n?[º°o.]*\s*[:—–\-\s]*(\d{1,3}(?:\.\d{3})+|\d{2,8})/i)))out.registro=m[1].replace(/\./g,'');
+ if(m=t.match(/N\w{0,2}tifica\w{0,3}nte\s*[:—–\-]+\s*([^\n]{3,90})/i))out.notificante=titulo(m[1]);
+ else{const ix=flat.search(/NOTIFICAR\s+EXTRAJUDICIALMENTE/i);if(ix>0){const win=flat.slice(Math.max(0,ix-900),ix);const mm=win.match(/([A-ZÀ-Ý][A-ZÀ-Ý'.]+(?:\s+[A-ZÀ-Ý'.]+){1,8}),\s*(?:brasileir|pessoa\s+jur|empresa|sociedade|associa|condom|inscrit|portador|com\s+sede)/);if(mm)out.notificante=titulo(mm[1])}}
+ if(!out.nome&&(m=t.match(/Destinat[áa]rio\s*:\s*([^\n]{3,90})/i)))out.nome=titulo(m[1]);
+ if(!out.notificante){const ls=t.split('\n').map(x=>x.trim()).filter(Boolean);const i=ls.findIndex(l=>/^Destinat[áa]rio\s*:/i.test(l));if(i>0){const mm=ls[i-1].match(/^[^:]{3,16}:\s*[—–\-]?\s*([A-ZÀ-Ý][A-ZÀ-Ý' .]{4,90})$/);if(mm)out.notificante=titulo(mm[1])}}
+ if(!out.endereco&&(m=t.match(/Endere[çc]o\s*:\s*([^\n]{5,140})/i))){const parts=m[1].replace(/\s+-\s+/g,', ').split(',').map(x=>x.trim()).filter(Boolean);const CIDS=['Novo Horizonte','Itajobi','Marapoama'];const sa=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();if(parts.length&&CIDS.some(c=>sa(c)===sa(parts[parts.length-1]))){out.cidade=CIDS.find(c=>sa(c)===sa(parts[parts.length-1]));parts.pop()}let k=parts.findIndex(x=>/^(n[º°o.]*\s*)?\d+[A-Z]?$/i.test(x));if(k<0)k=0;out.endereco=titulo(parts.slice(0,k+1).join(', '));const rest=parts.slice(k+1);if(rest.length)out.bairro=titulo(rest[rest.length-1]);if(rest.length>1)out.complemento=titulo(rest.slice(0,-1).join(', '))}
  if(out.doc)out.tipo=out.doc.replace(/\D/g,'').length===14?'PJ':'PF';
  return out;
 }
@@ -617,8 +630,8 @@ async function lerPDF(file){
   out+=tx+'\n'}
  return out;
 }
-const OMAP={protocolo:'f_prot',apresentacao:'f_apres',registro:'f_reg',requerente:'f_req',nome:'f_nome',tipo:'f_tipo',doc:'f_doc',endereco:'f_end',complemento:'f_comp',bairro:'f_bai',cidade:'f_cid',cep:'f_cep'};
-const ONOME={protocolo:'protocolo',apresentacao:'data do protocolo',registro:'registro',requerente:'apresentante',nome:'destinatário',doc:'CPF/CNPJ',endereco:'rua e número',bairro:'bairro',cidade:'cidade'};
+const OMAP={protocolo:'f_prot',apresentacao:'f_apres',registro:'f_reg',dataRegistro:'f_dreg',notificante:'f_notif',requerente:'f_req',nome:'f_nome',tipo:'f_tipo',doc:'f_doc',endereco:'f_end',complemento:'f_comp',bairro:'f_bai',cidade:'f_cid',cep:'f_cep'};
+const ONOME={protocolo:'protocolo',apresentacao:'data do protocolo',registro:'registro',dataRegistro:'data do registro',notificante:'notificante',requerente:'apresentante',nome:'destinatário',doc:'CPF/CNPJ',endereco:'rua e número',bairro:'bairro',cidade:'cidade'};
 function aplicarOCR(){
  const d=extrairDados(ocrTxt.join('\n'));const ach=[],falta=[];
  for(const[k,id]of Object.entries(OMAP)){if(d[k]==null||d[k]==='')continue;const el=$('#'+id);el.value=d[k];el.classList.add('auto');if(ONOME[k])ach.push(ONOME[k])}
@@ -648,7 +661,7 @@ function abrir(id,chegou){
  const H=hoje(),tn=n.tentativas.length+1;
  const hist=n.tentativas.length?'<div class="hist">'+n.tentativas.map(t=>'<div><b>'+t.n+'ª</b> · '+br(dIso(t.quando))+' ('+DOW[new Date(t.quando).getDay()]+') às '+hm(t.quando)+' · '+(t.resultado==='positiva'?'<span class="pill ok">positiva</span>':'<span class="pill bad">negativa</span> '+esc(t.motivo))+(t.obs?'<br><span class="m">'+esc(t.obs)+'</span>':'')+'</div>').join('')+'</div>':'<p class="m">Nenhuma tentativa registrada.</p>';
  const pode=n.status==='pendente'||n.status==='aguardando';
- $('#ovc').innerHTML='<div class="hd"><div><span class="pill '+s.c+'">'+esc(s.t)+'</span><h2 style="margin:6px 0 2px">Protocolo '+esc(n.protocolo)+'</h2><div class="m">'+(n.registro?'Registro '+esc(n.registro)+' · ':'')+'Protocolado em '+br(n.apresentacao)+(n.requerente?' · Apresentante: '+esc(n.requerente):'')+'</div></div><button class="x" id="xClose" aria-label="Fechar">×</button></div>'+
+ $('#ovc').innerHTML='<div class="hd"><div><span class="pill '+s.c+'">'+esc(s.t)+'</span><h2 style="margin:6px 0 2px">Protocolo '+esc(n.protocolo)+'</h2><div class="m">'+(n.registro?'Registro '+esc(n.registro)+' · ':'')+'Protocolado em '+br(n.apresentacao)+(n.notificante?' · Notificante: '+esc(n.notificante):'')+(n.requerente?' · Apresentante: '+esc(n.requerente):'')+'</div></div><button class="x" id="xClose" aria-label="Fechar">×</button></div>'+
  (chegou?'<p class="pill ok" style="margin-top:8px">Você está no endereço</p>':'')+
  '<div class="card" style="margin:12px 0"><div class="t">'+esc(n.nome)+(n.tipo==='PJ'&&n.representante?' <span class="m">(rep.: '+esc(n.representante)+')</span>':'')+'</div><div class="m">'+(n.doc?esc(n.doc)+' · ':'')+esc(endTxt(n))+'</div>'+(n.obs?'<div class="m">Ref.: '+esc(n.obs)+'</div>':'')+
  '<div class="acts"><a class="btn s" target="_blank" rel="noopener" href="'+esc(gmaps(n))+'">Google Maps</a><a class="btn s" target="_blank" rel="noopener" href="'+esc(waze(n))+'">Waze</a>'+(n.tel?'<a class="btn s" href="tel:'+esc(n.tel.replace(/[^\d+]/g,''))+'">Ligar '+esc(n.tel)+'</a>':'')+'</div></div>'+
@@ -659,8 +672,11 @@ function abrir(id,chegou){
  (s.apta?'<button class="btn bad" id="bEmNeg" style="width:100%">Emitir certidão negativa</button>':'')+
  (n.status==='positiva'&&!n.certidao?'<button class="btn ok" id="bScanNew" style="width:100%;margin-top:8px">Digitalizar documento e gerar certidão</button>':'')+(n.status==='positiva'&&n.certidao?'<button class="btn" id="bScan" style="width:100%;margin-top:8px">Digitalizar documento'+((n.scans||[]).length?' ('+n.scans.length+' pág.)':'')+'</button>':'')+(n.certidao?'<button class="btn p" id="bVerCert" style="width:100%;margin-top:8px">Ver certidão '+(n.certidao.tipo==='positiva'?'positiva':'negativa')+'</button>':'')+
  '<details style="margin-top:12px"><summary class="m">Registro de eventos ('+(n.log||[]).length+') · '+(logIntegro(n.log)?'<span class="pill ok">íntegro</span>':'<span class="pill bad">alterado</span>')+'</summary><div class="hist">'+(n.log||[]).slice().reverse().map(e=>'<div><b>'+br(dIso(e.em))+' '+hm(e.em)+'</b> · '+esc(e.nome)+(e.cargo?' <span class="m">('+esc(e.cargo)+')</span>':'')+'<br>'+esc(e.acao)+(e.det?' <span class="m">· '+esc(e.det)+'</span>':'')+'</div>').join('')+'</div></details>'+
+ '<div class="acts" style="margin-top:10px"><button class="btn s" id="bRecibo">Recibo de notificação (capa)</button>'+(pode&&isGestor(user)?'<button class="btn s" id="bRetirar">Retirada a pedido do notificante</button>':'')+'</div>'+
  '<div id="fArea"></div>';
  $('#ov').classList.add('on');
+ if($('#bRecibo'))$('#bRecibo').onclick=()=>{$('#ov').classList.remove('on');mostrarDoc(n,'recibo')};
+ if($('#bRetirar'))$('#bRetirar').onclick=async()=>{if(!(await ask('Encerrar o protocolo '+n.protocolo+' como RETIRADO A PEDIDO DO NOTIFICANTE?')))return;n.status='retirada';n.proxima=null;logar(n,'Retirada a pedido do notificante','');emitir(n,'retirada')};
  $('#xClose').onclick=fechar;
  if($('#bPos'))$('#bPos').onclick=()=>formPos(n);
  if($('#bNeg'))$('#bNeg').onclick=()=>formNeg(n);
@@ -676,21 +692,22 @@ function formPos(n){
  $('#fArea').innerHTML='<form id="fp" class="card"><h3 style="margin-top:0">Notificação recebida</h3><div class="rad">'+
  '<label><input type="radio" name="modo" value="destinatario" checked> Pelo(a) próprio(a) destinatário(a)</label>'+
  '<label><input type="radio" name="modo" value="representante"> Por representante legal ou procurador com poderes</label>'+
- '<label><input type="radio" name="modo" value="recusa"> Destinatário(a) recusou-se a receber ou a assinar</label></div>'+
+ '<label><input type="radio" name="modo" value="recusa"> Recusado com ciência (tomou conhecimento, mas não assinou)</label>'+
+ '<label><input type="radio" name="modo" value="recusa_sem"> Recusado sem ciência (recusou-se a receber e a tomar conhecimento)</label></div>'+
  '<div class="g"><label>Nome de quem recebeu<input id="p_nome" value="'+esc(n.tipo==='PJ'?(n.representante||''):n.nome)+'"></label><label>Documento (RG/CPF)<input id="p_doc"></label><label id="l_qual" style="display:none">Qualidade (cargo / procuração)<input id="p_qual" placeholder="Sócio-administrador, procurador..."></label><label>Data e hora<input id="p_dt" type="datetime-local" value="'+agoraLocal()+'"></label></div>'+
  '<div id="sigBox"><h3>Assinatura de quem recebeu</h3><canvas class="sig" id="sig"></canvas><div class="row" style="margin-top:6px"><button type="button" class="btn s" id="sigClr">Limpar assinatura</button></div></div>'+
  '<label style="margin-top:10px">Foto do local (opcional)<input id="p_foto" type="file" accept="image/*" capture="environment"></label>'+
  '<label style="margin-top:10px">Observações<textarea id="p_obs"></textarea></label>'+
  '<button class="btn ok" style="width:100%;margin-top:12px" type="submit">Encerrar e gerar certidão positiva</button></form>';
  padSig=mkPad($('#sig'));$('#sigClr').onclick=()=>padSig.clear();
- document.querySelectorAll('#fp input[name=modo]').forEach(r=>r.onchange=()=>{const m=document.querySelector('#fp input[name=modo]:checked').value;$('#sigBox').style.display=m==='recusa'?'none':'';$('#l_qual').style.display=m==='representante'?'':'none';if(m==='recusa'||m==='destinatario')$('#p_nome').value=n.nome;else $('#p_nome').value=n.representante||'';if(m!=='recusa')setTimeout(()=>padSig.resize(),30)});
+ document.querySelectorAll('#fp input[name=modo]').forEach(r=>r.onchange=()=>{const m=document.querySelector('#fp input[name=modo]:checked').value;$('#sigBox').style.display=/^recusa/.test(m)?'none':'';$('#l_qual').style.display=m==='representante'?'':'none';if(/^recusa/.test(m)||m==='destinatario')$('#p_nome').value=n.nome;else $('#p_nome').value=n.representante||'';if(!/^recusa/.test(m))setTimeout(()=>padSig.resize(),30)});
  $('#fp').scrollIntoView({behavior:'smooth'});
  $('#fp').onsubmit=async e=>{e.preventDefault();
   const modo=document.querySelector('#fp input[name=modo]:checked').value;
-  if(modo!=='recusa'&&!padSig.has())return toast('Colha a assinatura de quem recebeu.');
+  if(!/^recusa/.test(modo)&&!padSig.has())return toast('Colha a assinatura de quem recebeu.');
   if(!$('#p_nome').value.trim())return toast('Informe o nome de quem recebeu.');
   const pos=await posAgora();const f=$('#p_foto').files[0];
-  registrar(n,{resultado:'positiva',modo,recebedor:{nome:$('#p_nome').value.trim(),doc:$('#p_doc').value.trim(),qualidade:$('#p_qual').value.trim()},assinatura:modo==='recusa'?null:padSig.data(),foto:f?await comprimir(f):null,obs:$('#p_obs').value.trim(),quando:new Date($('#p_dt').value||Date.now()).toISOString(),pos});
+  registrar(n,{resultado:'positiva',modo,recebedor:{nome:$('#p_nome').value.trim(),doc:$('#p_doc').value.trim(),qualidade:$('#p_qual').value.trim()},assinatura:/^recusa/.test(modo)?null:padSig.data(),foto:f?await comprimir(f):null,obs:$('#p_obs').value.trim(),quando:new Date($('#p_dt').value||Date.now()).toISOString(),pos});
  };
 }
 function formNeg(n){
@@ -708,7 +725,7 @@ function registrar(n,t){
  if(t.pos){t.lat=t.pos.lat;t.lng=t.pos.lng;t.acc=t.pos.acc}delete t.pos;
  if(t.lat!=null&&n.lat!=null)t.distEnd=Math.round(dist({lat:t.lat,lng:t.lng},n));
  n.tentativas.push(t);
- logar(n,t.n+'ª diligência '+(t.resultado==='positiva'?'POSITIVA':'negativa'),(t.resultado==='positiva'?({destinatario:'recebida pelo destinatário',representante:'recebida por '+(t.recebedor&&t.recebedor.nome||'representante'),recusa:'destinatário recusou-se a receber/assinar'})[t.modo]:t.motivo)+(t.lat!=null?' · GPS '+t.lat.toFixed(5)+', '+t.lng.toFixed(5)+' (±'+Math.round(t.acc||0)+' m)':' · sem GPS'),{quando:t.quando});
+ logar(n,t.n+'ª diligência '+(t.resultado==='positiva'?'POSITIVA':'negativa'),(t.resultado==='positiva'?({destinatario:'recebida pelo destinatário',representante:'recebida por '+(t.recebedor&&t.recebedor.nome||'representante'),recusa:'recusado com ciência',recusa_sem:'recusado sem ciência'})[t.modo]:t.motivo)+(t.lat!=null?' · GPS '+t.lat.toFixed(5)+', '+t.lng.toFixed(5)+' (±'+Math.round(t.acc||0)+' m)':' · sem GPS'),{quando:t.quando});
  if(t.resultado==='positiva'){n.status='positiva';n.proxima=null;save();abrir(n.id);formScan(n,true);return}
  if(negs(n)>=+db.cfg.minTent){n.status='aguardando';n.proxima=null;n.liberacao=addD(n.apresentacao,+db.cfg.prazoFinal);save();
   if(hoje()>=n.liberacao){toast('3ª tentativa negativa. Prazo de 30 dias cumprido: certidão negativa liberada.',5000);abrir(n.id)}else{toast('3ª tentativa negativa. Certidão negativa liberada em '+br(n.liberacao)+'.',6000);abrir(n.id)}return}
@@ -756,15 +773,38 @@ function digitalizar(file,fx){return new Promise(res=>{const img=new Image();img
 function comprimir(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1000/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.6))};img.onerror=()=>res(null);img.src=URL.createObjectURL(file)})}
 
 /* ---------- certidões ---------- */
-let certAtual=null;
+let certAtual=null,docAtual='certidao';
+function reciboHTML(n){
+ const c=db.cfg,ts=n.tentativas,pos=ts.find(t=>t.resultado==='positiva');
+ const temMot=m=>ts.some(t=>t.resultado==='negativa'&&t.motivo===m);
+ const ck=(on,txt)=>'<div class="ck"><span>'+(on?'X':'&nbsp;')+'</span>'+txt+'</div>';
+ const negs=ts.filter(t=>t.resultado==='negativa');
+ const col1=[[temMot('Mudou-se'),'MUDOU-SE'],[temMot('Desconhecido'),'DESCONHECIDO'],[pos&&pos.modo==='recusa','RECUSADO COM CIÊNCIA'],[pos&&pos.modo==='recusa_sem','RECUSADO SEM CIÊNCIA'],[temMot('Endereço insuficiente'),'ENDEREÇO INSUFICIENTE']];
+ const col2=[[temMot('Número indicado inexistente ou não localizado'),'NÚMERO INDICADO INEXISTENTE OU NÃO LOCALIZADO'],[temMot('Não mais reside ou trabalha no endereço indicado'),'NÃO MAIS RESIDE OU TRABALHA NO ENDEREÇO INDICADO'],[n.status==='retirada','RETIRADA A PEDIDO DO NOTIFICANTE'],[temMot('Mudou-se para local incerto e não sabido'),'MUDOU-SE PARA LOCAL INCERTO E NÃO SABIDO'],[n.status==='negativa'||n.status==='aguardando','NÃO FOI LOCALIZADO APÓS AS DILIGÊNCIAS EFETUADAS NAS DATAS ABAIXO']];
+ const slots=[0,1,2].map(i=>{const t=ts[i];return '<div class="slot"><div>'+(t?'<u>'+br(dIso(t.quando))+'</u> às <u>'+hm(t.quando)+'</u>':'___/___/_____ às ______')+' h.</div><div>Obs.: '+(t?esc(t.resultado==='positiva'?({destinatario:'Entregue ao notificado',representante:'Entregue a '+((t.recebedor&&t.recebedor.nome)||'representante'),recusa:'Recusado com ciência',recusa_sem:'Recusado sem ciência'}[t.modo]||'Entregue'):t.motivo)+(t.informante?'. Inf.: '+esc(t.informante):'')+(t.obs?'. '+esc(t.obs):''):'')+'</div><div class="m2">'+(t&&t.escrevente?esc(t.escrevente):'')+'</div></div>'}).join('');
+ const ult=ts[ts.length-1];const assin=(n.certidao&&n.certidao.escrevente)||(ult&&ult.escrevente)||'';const cargo=(n.certidao&&n.certidao.cargo)||(ult&&ult.cargo)||'Escrevente';
+ const dt=n.certidao?dIso(n.certidao.emitida):(ult?dIso(ult.quando):'');
+ return '<div class="rec"><div class="top"><img src="https://oritdpjnovohorizonte.com.br/wp-content/uploads/2025/11/cropped-nova-logo_Novo-Horizonte-SP-scaled-2.png" alt="" onerror="this.remove()"><b>'+esc(c.serventia)+'</b>'+(c.oficial?'<i>Oficial: '+esc(c.oficial)+'</i>':'')+'<span>'+esc(c.endereco)+(c.tel?' · '+esc(c.tel):'')+'</span></div>'+
+ '<h4>RECIBO DE NOTIFICAÇÃO</h4>'+
+ '<table class="cab"><tr><td><b>Protocolo nº:</b> '+esc(n.protocolo)+'</td><td><b>Data Recepção:</b> '+br(n.apresentacao)+'</td></tr><tr><td><b>Registro nº:</b> '+esc(n.registro||'')+'</td><td><b>Data Registro:</b> '+br(n.dataRegistro||'')+'</td></tr><tr><td colspan="2"><b>Notificante:</b> '+esc((n.notificante||'').toUpperCase())+'</td></tr><tr><td colspan="2"><b>Destinatário:</b> '+esc(n.nome.toUpperCase())+'</td></tr><tr><td colspan="2"><b>Endereço:</b> '+esc(endTxt(n).toUpperCase())+'</td></tr></table>'+
+ '<div class="rcb">Recebi em: '+(pos&&!/^recusa/.test(pos.modo)?'<u>'+br(dIso(pos.quando))+'</u> às <u>'+hm(pos.quando)+'</u>min':'___/___/_____ às ____h____min')+'</div>'+
+ '<div class="sigs"><div>'+(pos&&pos.assinatura?'<img src="'+pos.assinatura+'" alt="Assinatura">':'<div style="height:60px"></div>')+'<span>Assinatura do Notificado'+(pos&&pos.recebedor&&pos.modo==='representante'?' ('+esc(pos.recebedor.nome)+')':'')+'</span></div><div><div class="docid">'+esc(pos&&pos.recebedor&&!/^recusa/.test(pos.modo)?pos.recebedor.doc||'':'')+'</div><span>Documento de Identidade</span></div></div>'+
+ '<div class="cks"><div>'+col1.map(x=>ck(...x)).join('')+'</div><div>'+col2.map(x=>ck(...x)).join('')+'</div></div>'+
+ '<div class="slots">'+slots+'</div>'+
+ '<p class="cert">Certifico e dou fé haver cumprido a(s) respectiva(s) diligência(s) na(s) data(s) e horários acima indicados.</p>'+
+ '<p style="text-align:center">'+esc((c.subt.split(',')[0]||'Novo Horizonte').trim()).toUpperCase()+'/SP '+(dt?br(dt):'___/___/_____')+'</p>'+
+ '<div class="ass"><div>'+esc((assin||'').toUpperCase()||'________________________')+'<br>'+esc(cargo.toUpperCase())+'</div></div>'+
+ (ts.some(t=>t.lat!=null)?'<div class="cod">Localização das diligências: '+ts.filter(t=>t.lat!=null).map(t=>t.n+'ª '+t.lat.toFixed(5)+', '+t.lng.toFixed(5)).join(' · ')+'</div>':'')+'</div>';
+}
+function mostrarDoc(n,tipo){docAtual=tipo;if(tipo==='recibo'){certAtual=n.id;$('#certDoc').innerHTML=reciboHTML(n);$('#cTabs').innerHTML=n.certidao?'<button class="btn" id="tCert">Ver certidão</button>':'';if($('#tCert'))$('#tCert').onclick=()=>certidao(n);$('#cert').classList.add('on')}else certidao(n)}
 async function certidao(n){
- certAtual=n.id;
+ certAtual=n.id;docAtual='certidao';$('#cTabs').innerHTML='<button class="btn" id="tRec">Ver recibo (capa)</button>';$('#tRec').onclick=()=>mostrarDoc(n,'recibo');
  const c=db.cfg,ct=n.certidao;if(!ct)return;
  const anexos=await Promise.all((n.scans||[]).map(async x=>[x,await IDB.get(x.id).catch(()=>null)]));
  const pos=n.tentativas.find(t=>t.resultado==='positiva');
  const dest='<b>'+esc(n.nome.toUpperCase())+'</b>'+(n.doc?', inscrito(a) sob o nº '+esc(n.doc):'');
  const end=esc(endTxt(n).replace(' – ',', '))+', Estado de São Paulo';
- const prot='protocolado sob o nº '+esc(n.protocolo)+' em '+br(n.apresentacao)+(n.registro?' e registrado sob o nº '+esc(n.registro):'')+(n.requerente?', a requerimento de '+esc(n.requerente):'');
+ const prot='protocolado sob o nº '+esc(n.protocolo)+' em '+br(n.apresentacao)+(n.registro?' e registrado sob o nº '+esc(n.registro):'')+(n.notificante?', a requerimento de '+esc(n.notificante):'')+(n.requerente&&n.requerente!==n.notificante?', apresentado por '+esc(n.requerente):'');
  const loc=t=>t.lat!=null?'Coordenadas registradas no ato: '+t.lat.toFixed(6)+', '+t.lng.toFixed(6)+' (precisão ± '+Math.round(t.acc||0)+' m'+(t.distEnd!=null?'; '+t.distEnd+' m do ponto cadastrado':'')+').':'Localização do aparelho não disponível no ato.';
  const tabela=ts=>'<table><thead><tr><th>Nº</th><th>Data</th><th>Dia</th><th>Hora</th><th>Ocorrência</th><th>Escrevente</th></tr></thead><tbody>'+ts.map(t=>'<tr><td>'+t.n+'ª</td><td>'+br(dIso(t.quando))+'</td><td>'+DOW[new Date(t.quando).getDay()]+'</td><td>'+hm(t.quando)+'</td><td>'+(t.resultado==='positiva'?'Notificação entregue':esc(t.motivo))+(t.informante?'. Informação prestada por '+esc(t.informante):'')+(t.obs?'. '+esc(t.obs):'')+'</td><td>'+esc(t.escrevente||'—')+'</td></tr>').join('')+'</tbody></table>';
  let corpo='';
@@ -773,11 +813,14 @@ async function certidao(n){
   let modo='';
   if(pos.modo==='destinatario')modo='na própria pessoa do(a) destinatário(a), a quem li e entreguei uma via do documento registrado, tendo exarado sua ciência e assinatura'+(r.doc?' (documento '+esc(r.doc)+')':'');
   if(pos.modo==='representante')modo='na pessoa de <b>'+esc(r.nome)+'</b>'+(r.doc?', documento '+esc(r.doc):'')+(r.qualidade?', na qualidade de '+esc(r.qualidade):'')+', que declarou ter poderes para recebê-la, a quem entreguei uma via do documento registrado, tendo exarado sua ciência e assinatura';
+  if(pos.modo==='recusa_sem')modo='na pessoa do(a) destinatário(a), que se recusou a receber a via do documento registrado e a dele tomar conhecimento, o que certifico';
   if(pos.modo==='recusa')modo='na própria pessoa do(a) destinatário(a), que, ciente do inteiro teor do documento, recusou-se a recebê-lo e a apor sua assinatura, pelo que o(a) dou por notificado(a)';
   corpo='<p>CERTIFICO, para os devidos fins, que, em cumprimento ao requerimento de notificação extrajudicial '+prot+', dirigi-me ao endereço '+end+', e ali, aos '+extenso(d)+', às '+hm(pos.quando)+'min, NOTIFIQUEI '+dest+', '+modo+'.</p>'+
   (n.tentativas.length>1?'<p>A entrega ocorreu na '+pos.n+'ª diligência. Diligências realizadas:</p>'+tabela(n.tentativas):'<p>A entrega ocorreu na 1ª diligência.</p>')+
   (pos.assinatura?'<p style="margin-bottom:0">Assinatura de quem recebeu:</p><img class="sigimg" src="'+pos.assinatura+'" alt="Assinatura"><p class="m" style="font-size:13px">'+esc(r.nome)+'</p>':'')+
   (pos.obs?'<p>Observações: '+esc(pos.obs)+'</p>':'')+'<p style="font-size:13px">'+loc(pos)+'</p>'+(pos.foto?'<img class="foto" src="'+pos.foto+'" alt="Foto do local">':'');
+ }else if(ct.tipo==='retirada'){
+  corpo='<p>CERTIFICO, para os devidos fins, que a notificação extrajudicial '+prot+', dirigida a '+dest+', no endereço '+end+', foi RETIRADA A PEDIDO DO NOTIFICANTE em '+br(dIso(ct.emitida))+', '+(n.tentativas.length?'tendo sido realizadas as seguintes diligências:</p>'+tabela(n.tentativas):'antes da realização de qualquer diligência.</p>');
  }else{
   const dias=diasEntre(n.apresentacao,dIso(ct.emitida));
   corpo='<p>CERTIFICO, para os devidos fins, que, em cumprimento ao requerimento de notificação extrajudicial '+prot+', dirigido a '+dest+', no endereço '+end+', realizei '+n.tentativas.length+' ('+(['','uma','duas','três','quatro','cinco','seis','sete','oito'][n.tentativas.length]||n.tentativas.length)+') diligências, em dias e horários diversos, conforme o quadro abaixo, e DEIXEI DE NOTIFICAR o(a) destinatário(a) pelos motivos ali consignados.</p>'+tabela(n.tentativas)+
@@ -785,7 +828,7 @@ async function certidao(n){
  }
  const emi=dIso(ct.emitida),cidadeSede=(c.subt.split(',')[0]||'').trim();
  $('#certDoc').innerHTML='<div class="top"><img src="https://oritdpjnovohorizonte.com.br/wp-content/uploads/2025/11/cropped-nova-logo_Novo-Horizonte-SP-scaled-2.png" alt="" onerror="this.remove()"><b>'+esc(c.serventia)+'</b>'+(c.oficial?'<i>Oficial: '+esc(c.oficial)+'</i>':'')+'<span>'+esc(c.subt)+'</span><span>'+esc(c.endereco)+(c.tel?' · '+esc(c.tel):'')+'</span></div>'+
- '<h4>CERTIDÃO DE NOTIFICAÇÃO '+(ct.tipo==='positiva'?'– POSITIVA':'– NEGATIVA')+'</h4><div class="sub">Protocolo nº '+esc(n.protocolo)+(n.registro?' · Registro nº '+esc(n.registro):'')+'</div>'+corpo+
+ '<h4>CERTIDÃO DE NOTIFICAÇÃO '+({positiva:'– POSITIVA',negativa:'– NEGATIVA',retirada:'– RETIRADA'}[ct.tipo])+'</h4><div class="sub">Protocolo nº '+esc(n.protocolo)+(n.registro?' · Registro nº '+esc(n.registro):'')+'</div>'+corpo+
  '<p>O resultado será averbado à margem do respectivo registro, nos termos do art. 160 da Lei nº 6.015/1973 e do item 42 do Capítulo XIX, Tomo II, das Normas de Serviço da Corregedoria Geral da Justiça do Estado de São Paulo. O referido é verdade e dou fé.</p>'+
  '<p style="text-align:right">'+esc(cidadeSede||'Novo Horizonte')+', '+extenso(emi)+'.</p>'+
  '<div class="ass"><div>'+esc(ct.escrevente||'________________________')+'<br>'+esc(ct.cargo||'Escrevente autorizado(a)')+(ct.cpfEsc?' · CPF '+esc(cpfFmt(ct.cpfEsc)):'')+'</div></div>'+
@@ -794,7 +837,7 @@ async function certidao(n){
  anexos.filter(a=>a[1]).map(([x,img],i)=>'<div class="anexo"><div class="sub"><b>Anexo '+(i+1)+'</b> · '+esc(x.tipo)+' · Protocolo nº '+esc(n.protocolo)+' · digitalizado em '+br(dIso(x.quando))+' às '+hm(x.quando)+'</div><img src="'+img+'" alt="Anexo '+(i+1)+'"></div>').join('');
  $('#cert').classList.add('on');
 }
-$('#cPrint').onclick=()=>{const n=certAtual&&byId(certAtual);if(n){logar(n,'Certidão impressa / salva em PDF','');save()}window.print()};
+$('#cPrint').onclick=()=>{const n=certAtual&&byId(certAtual);if(n){logar(n,(docAtual==='recibo'?'Recibo de notificação':'Certidão')+' impresso(a) / salvo(a) em PDF','');save()}window.print()};
 $('#cClose').onclick=()=>{$('#cert').classList.remove('on');render()};
 $('#cCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#certDoc').innerText);toast('Texto copiado.')}catch(e){toast('Não foi possível copiar neste navegador.')}};
 
