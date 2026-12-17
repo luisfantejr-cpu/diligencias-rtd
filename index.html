@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diligências RTD</title>
+<meta name="theme-color" content="#1d2bd8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diligências">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap">
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--ink:#14110f;--mut:#5b5f73;--line:#dfe2ee;--acc:#1d2bd8;--acc2:#e8eafc;--ok:#127a3e;--okb:#e3f4ea;--bad:#b3261e;--badb:#fbe7e5;--warn:#8a5a00;--warnb:#fff1d6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--acc);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:500}
+header h1{font:600 20px/1.1 Spectral,serif;margin:0;flex:1}
+header small{display:block;font:12px Inter,sans-serif;opacity:.85}
+#gps{font-size:13px;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 10px;white-space:nowrap}
+main{max-width:1100px;margin:0 auto;padding:12px 12px 96px}
+section{display:none}section.on{display:block}
+h2{font:600 24px/1.15 Spectral,serif;margin:8px 0 12px}
+h3{font-size:16px;margin:18px 0 8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:600;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;padding:10px 4px 12px;font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;cursor:pointer}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.s{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible{outline:3px solid #7c86f0;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:38px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#map{height:46vh;min-height:280px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#e6e8f2;margin:10px 0}
+#map .off{padding:24px;color:var(--mut)}
+.sum{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:4px 0 8px}
+.sum b{color:var(--ink);font-size:20px;display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.stop{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.num{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.num.g{background:#9aa0b8}
+.t{font-weight:700}
+.m{color:var(--mut);font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--acc2);color:var(--acc)}
+.pill.ok{background:var(--okb);color:var(--ok)}.pill.bad{background:var(--badb);color:var(--bad)}.pill.warn{background:var(--warnb);color:var(--warn)}
+.dots{display:inline-flex;gap:4px;vertical-align:middle}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid #9aa0b8;display:inline-block}
+.dots i.n{background:var(--bad);border-color:var(--bad)}.dots i.p{background:var(--ok);border-color:var(--ok)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+form .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+label input,label select,label textarea{display:block;width:100%;margin-top:4px;font-size:16px;font-weight:400;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
+textarea{resize:vertical;min-height:70px}
+.full{grid-column:1/-1}
+.note{font-size:13px;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:28px 12px}
+#ov,#cert,#ask{position:fixed;inset:0;background:rgba(15,17,35,.55);z-index:1000;display:none;align-items:flex-end;justify-content:center}
+#ov.on,#cert.on,#ask.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:680px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 24px}
+@media(min-width:700px){#ov,#ask{align-items:center}.sheet{border-radius:18px}}
+.sheet .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.x{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;min-width:44px;min-height:44px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.big .btn{min-height:72px;font-size:17px;flex-direction:column}
+.big .btn small{font-weight:400;font-size:13px;opacity:.9}
+canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;touch-action:none;background:#fff;display:block}
+.scans{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0}.scans figure{margin:0;position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.scans img{width:100%;height:120px;object-fit:cover;display:block}.scans figcaption{font-size:11px;padding:2px 6px;color:var(--mut)}.scans button{position:absolute;top:2px;right:2px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;cursor:pointer}
+.a4 .anexo{page-break-before:always;break-before:page;margin-top:28px}.a4 .anexo img{max-width:100%;max-height:900px;display:block;margin:8px auto;border:1px solid #ccc}
+.hist{border-left:3px solid var(--line);padding-left:12px;margin:8px 0}
+.hist div{margin:6px 0;font-size:14px}
+.rad{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.rad label{display:flex;gap:10px;align-items:center;font-weight:500;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.rad input{width:20px;height:20px;margin:0}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:2000;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw}
+#toast.on{opacity:1}
+.mk{background:var(--acc);color:#fff;border:2px solid #fff;border-radius:50%;width:30px!important;height:30px!important;display:grid!important;place-items:center;font:700 13px Inter,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.mk.g{background:#7b8099}.mk.base{background:var(--ink);border-radius:8px}
+.me{width:18px!important;height:18px!important;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
+/* certidão */
+#cert{align-items:stretch;overflow:auto}
+#cert .wrap{width:100%;max-width:860px;margin:0 auto;padding:12px}
+#cert .bar{position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:8px 0}
+.a4{background:#fff;color:#111;padding:48px 56px;font:15px/1.65 Spectral,Georgia,serif;box-shadow:0 4px 30px rgba(0,0,0,.3)}
+.a4 .top{text-align:center;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:18px}
+.a4 .top b{display:block;font-size:16px;text-transform:uppercase;letter-spacing:.02em}
+.a4 .top span{display:block;font:12px Inter,sans-serif;color:#333}
+.a4 h4{text-align:center;font-size:18px;margin:10px 0 2px}
+.a4 .sub{text-align:center;font:13px Inter,sans-serif;margin-bottom:18px}
+.a4 p{text-align:justify;margin:0 0 12px}
+.a4 table{width:100%;border-collapse:collapse;font:13px/1.4 Inter,sans-serif;margin:8px 0 14px}
+.a4 th,.a4 td{border:1px solid #999;padding:5px 6px;text-align:left;vertical-align:top}
+.a4 .sigimg{max-height:110px;max-width:280px;display:block;margin:6px 0;border-bottom:1px solid #111}
+.a4 .foto{max-width:220px;max-height:160px;margin:4px 0}
+.a4 .ass{margin-top:44px;text-align:center}
+.a4 .ass div{border-top:1px solid #111;display:inline-block;padding-top:4px;min-width:280px}
+.a4 .cod{font:11px Inter,sans-serif;color:#444;margin-top:24px;border-top:1px dashed #999;padding-top:6px}
+@media(max-width:600px){.a4{padding:22px 18px;font-size:14px}}
+@media print{
+ body *{visibility:hidden}
+ #cert,#cert *{visibility:visible}
+ #cert{position:absolute;inset:0;background:#fff;display:block}
+ #cert .bar{display:none}
+ .a4{box-shadow:none;padding:0}
+ @page{size:A4;margin:18mm 18mm}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Diligências RTD<small id="hsub">Notificações extrajudiciais</small></h1>
+ <span id="gps">GPS desligado</span>
+</header>
+
+<main>
+ <!-- ROTA -->
+ <section id="v-rota" class="on">
+  <h2 id="rtitle">Rota de hoje</h2>
+  <div class="chips" id="fCid"></div>
+  <div class="chips" id="fPer" style="margin-top:6px"></div>
+  <div id="map"></div>
+  <div class="sum" id="rsum"></div>
+  <div class="row">
+   <button class="btn p" id="bOtim">Otimizar rota</button>
+   <button class="btn" id="bMon">Monitorar chegada</button>
+   <a class="btn" id="bNavAll" target="_blank" rel="noopener" style="display:none">Abrir rota no Google Maps</a>
+  </div>
+  <p class="note">Com o monitor ligado, a ficha da prenotação abre sozinha quando o aparelho chega a menos de <span id="raioTxt">80</span> m do endereço.</p>
+  <div id="rlist"></div>
+ </section>
+
+ <!-- LISTA -->
+ <section id="v-lista">
+  <h2>Notificações</h2>
+  <label style="margin-bottom:8px">Buscar por protocolo, nome ou endereço<input id="q" type="search" placeholder="Ex.: 31143 ou Maria"></label>
+  <div class="chips" id="fSt"></div>
+  <div id="llist"></div>
+ </section>
+
+ <!-- NOVA -->
+ <section id="v-nova">
+  <h2 id="ftitle">Lançar notificação</h2>
+  <form id="fNova" class="card" autocomplete="off">
+   <div class="g">
+    <label>Protocolo (prenotação) nº *<input id="f_prot" required inputmode="numeric"></label>
+    <label>Data do protocolo *<input id="f_apres" type="date" required></label>
+    <label>Registro nº<input id="f_reg" inputmode="numeric"></label>
+    <label>Apresentante / requerente<input id="f_req"></label>
+   </div>
+   <h3>Destinatário</h3>
+   <div class="g">
+    <label class="full">Nome completo *<input id="f_nome" required></label>
+    <label>Pessoa<select id="f_tipo"><option value="PF">Física</option><option value="PJ">Jurídica</option></select></label>
+    <label>CPF / CNPJ<input id="f_doc"></label>
+    <label id="l_rep" style="display:none">Representante legal (PJ)<input id="f_rep"></label>
+    <label>Telefone<input id="f_tel" type="tel"></label>
+   </div>
+   <h3>Endereço da diligência</h3>
+   <div class="g">
+    <label class="full">Rua e número *<input id="f_end" required placeholder="Rua Dom Pedro I, 365"></label>
+    <label>Complemento<input id="f_comp" placeholder="Frente, fundos, apto..."></label>
+    <label>Bairro<input id="f_bai"></label>
+    <label>Cidade *<select id="f_cid"></select></label>
+    <label>CEP<input id="f_cep" inputmode="numeric"></label>
+    <label class="full">Referência / observações<textarea id="f_obs" placeholder="Portão azul, perto da igreja..."></textarea></label>
+   </div>
+   <h3>Primeira diligência</h3>
+   <div class="g">
+    <label>Data<input id="f_d1" type="date"></label>
+    <label>Período<select id="f_p1"></select></label>
+   </div>
+   <p class="note" id="f_prazo"></p>
+   <div class="row" style="margin-top:12px">
+    <button class="btn p" type="submit" id="bSalvar">Salvar e localizar no mapa</button>
+    <button class="btn" type="button" id="bCancelEd" style="display:none">Cancelar edição</button>
+   </div>
+  </form>
+ </section>
+
+ <!-- CONFIG -->
+ <section id="v-config">
+  <h2>Configurações</h2>
+  <form id="fCfg" class="card">
+   <h3 style="margin-top:0">Serventia (cabeçalho das certidões)</h3>
+   <div class="g">
+    <label class="full">Nome da serventia<input id="c_serventia"></label>
+    <label class="full">Linha secundária (cidade, CNS)<input id="c_subt"></label>
+    <label class="full">Endereço<input id="c_endereco"></label>
+    <label>Telefone<input id="c_tel"></label>
+    <label>Oficial<input id="c_oficial"></label>
+    <label>Escrevente que cumpre as diligências<input id="c_escrevente" placeholder="Nome do funcionário"></label>
+   </div>
+   <h3>Regras das diligências</h3>
+   <div class="g">
+    <label>Dias entre tentativas<input id="c_intervalo" type="number" min="1" max="10"></label>
+    <label>Tentativas mínimas<input id="c_minTent" type="number" min="3" max="6"></label>
+    <label>Prazo da 1ª diligência (dias)<input id="c_prazo1" type="number" min="1" max="15"></label>
+    <label>Prazo para resultado (dias)<input id="c_prazoFinal" type="number" min="30" max="60"></label>
+    <label>Raio de chegada (metros)<input id="c_raio" type="number" min="20" max="500"></label>
+   </div>
+   <p class="note">Padrões conforme o item 42.11 do Cap. XIX, Tomo II, das NSCGJ-SP: 1ª diligência em até 15 dias da apresentação; resultado averbado após 30 dias e, no mínimo, 3 diligências.</p>
+   <h3>Ponto de partida da rota</h3>
+   <div class="g">
+    <label>Latitude<input id="c_baseLat" inputmode="decimal"></label>
+    <label>Longitude<input id="c_baseLng" inputmode="decimal"></label>
+   </div>
+   <div class="row" style="margin-top:8px"><button class="btn s" type="button" id="bBaseGps">Usar minha posição atual</button></div>
+   <div class="row" style="margin-top:14px"><button class="btn p" type="submit">Salvar configurações</button></div>
+  </form>
+  <div class="card">
+   <h3 style="margin-top:0">Dados e cópia de segurança</h3>
+   <p class="note">Os dados ficam guardados neste aparelho. Faça backup com frequência e use-o para passar o lote do dia entre o computador do cartório e o celular.</p>
+   <div class="row">
+    <button class="btn" id="bExp">Baixar backup (.json)</button>
+    <label class="btn" style="color:var(--ink);font-size:16px">Importar backup<input id="bImp" type="file" accept="application/json,.json" hidden></label>
+    <button class="btn" id="bDemo">Carregar exemplos</button>
+    <button class="btn bad" id="bZerar">Apagar tudo</button>
+   </div>
+  </div>
+ </section>
+</main>
+
+<nav>
+ <button data-v="rota" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg>Rota</button>
+ <button data-v="lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Notificações</button>
+ <button data-v="nova"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Lançar</button>
+ <button data-v="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</nav>
+
+<div id="ov"><div class="sheet" id="ovc"></div></div>
+<div id="ask"><div class="sheet" style="max-width:440px"><p id="askTxt" style="font-weight:600"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="askNo">Cancelar</button><button class="btn p" id="askYes">Confirmar</button></div></div></div>
+<div id="cert"><div class="wrap"><div class="bar"><button class="btn p" id="cPrint">Imprimir / salvar PDF</button><button class="btn" id="cCopy">Copiar texto</button><button class="btn" id="cClose">Fechar</button></div><div class="a4" id="certDoc"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+/* ---------- constantes ---------- */
+const PER={manha:{n:'Manhã',ini:8,fim:12},tarde:{n:'Tarde',ini:12,fim:18},noite:{n:'Noite',ini:18,fim:20}};
+const PORD=['manha','tarde','noite'];
+const CIDADES={'Novo Horizonte':[-21.4677,-49.2208],'Itajobi':[-21.3176,-49.0545],'Marapoama':[-21.2585,-49.1301]};
+const MOT_NEG=['Ninguém atendeu / imóvel fechado','Destinatário ausente (informado por terceiro)','Destinatário mudou-se','Destinatário desconhecido no endereço','Endereço não localizado / inexistente','Imóvel desocupado','Destinatário falecido (informado por terceiro)','Outro'];
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const DOW=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const DEF_CFG={serventia:'Oficial de Registro de Imóveis, Títulos e Documentos e Civil de Pessoa Jurídica',subt:'Novo Horizonte, Estado de São Paulo · CNS 120.683',endereco:'Rua Octaviano Marcondes, 390, Centro, Novo Horizonte/SP',tel:'(17) 3543-2488',oficial:'',escrevente:'',baseLat:-21.4677,baseLng:-49.2208,intervalo:3,raio:80,prazo1:15,prazoFinal:30,minTent:3};
+const KEY='rtd-diligencias-v1';
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const hoje=()=>ymd(new Date());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diasEntre=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const br=s=>s?s.split('-').reverse().join('/'):'';
+const extenso=s=>{const d=pd(s);return d.getDate()+' de '+MESES[d.getMonth()]+' de '+d.getFullYear()};
+const hm=iso=>{const d=new Date(iso);return pad2(d.getHours())+'h'+pad2(d.getMinutes())};
+const dIso=iso=>ymd(new Date(iso));
+const perDe=h=>h<12?'manha':h<18?'tarde':'noite';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function dist(a,b){const R=6371e3,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms)}
+function ask(msg){return new Promise(res=>{$('#askTxt').textContent=msg;$('#ask').classList.add('on');const f=v=>{$('#ask').classList.remove('on');$('#askYes').onclick=$('#askNo').onclick=null;res(v)};$('#askYes').onclick=()=>f(true);$('#askNo').onclick=()=>f(false)})}
+
+/* ---------- dados ---------- */
+let db;
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}d=d||{};d.cfg={...DEF_CFG,...(d.cfg||{})};d.notas=d.notas||[];d.rota=d.rota||null;return d}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Sem espaço no aparelho: baixe um backup e apague notificações antigas.',6000)}}
+db=load();
+const IDB={_d:null,open(){return this._d||(this._d=new Promise((res,rej)=>{const r=indexedDB.open('rtd-scans',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+ async tx(mode,fn){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('s',mode);const q=fn(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})},
+ put(k,v){return this.tx('readwrite',o=>o.put(v,k))},get(k){return this.tx('readonly',o=>o.get(k))},del(k){return this.tx('readwrite',o=>o.delete(k))}};
+const byId=id=>db.notas.find(n=>n.id===id);
+
+/* ---------- regras ---------- */
+function negs(n){return n.tentativas.filter(t=>t.resultado==='negativa').length}
+function agendarProxima(n){
+ const t=n.tentativas,c=db.cfg,ult=t[t.length-1];
+ const usados=new Set(t.map(x=>x.periodo));
+ const per=PORD.find(p=>!usados.has(p))||PORD.find(p=>p!==ult.periodo);
+ const dows=new Set(t.map(x=>new Date(x.quando).getDay()));
+ let d=addD(dIso(ult.quando),+c.intervalo||3);
+ for(let k=0;k<6;k++){const w=pd(d).getDay();if(w===0||dows.has(w))d=addD(d,1);else break}
+ if(pd(d).getDay()===0)d=addD(d,1);
+ return{data:d,periodo:per};
+}
+function situacao(n){
+ const H=hoje();
+ if(n.status==='positiva')return n.certidao?{t:'Cumprida (positiva)',c:'ok',fim:1}:{t:'Recebida · falta gerar a certidão',c:'warn'};
+ if(n.status==='negativa')return{t:'Inexitosa (negativa)',c:'bad',fim:1};
+ if(n.status==='aguardando'){return H>=n.liberacao?{t:'Apta à certidão negativa',c:'bad',apta:1}:{t:'Aguarda 30 dias (libera '+br(n.liberacao)+')',c:'warn'}}
+ const lim=addD(n.apresentacao,+db.cfg.prazo1);
+ if(!n.tentativas.length&&H>lim)return{t:'1ª diligência fora do prazo',c:'bad'};
+ if(!n.proxima)return{t:'Sem agendamento',c:'warn'};
+ if(n.proxima.data<H)return{t:'Atrasada ('+br(n.proxima.data)+')',c:'warn'};
+ if(n.proxima.data===H)return{t:'Hoje · '+PER[n.proxima.periodo].n,c:''};
+ return{t:'Agendada '+br(n.proxima.data)+' · '+PER[n.proxima.periodo].n,c:''};
+}
+function dots(n){const max=Math.max(+db.cfg.minTent,n.tentativas.length);let s='';for(let i=0;i<max;i++){const t=n.tentativas[i];s+='<i class="'+(t?(t.resultado==='positiva'?'p':'n'):'')+'"></i>'}return '<span class="dots" title="Tentativas">'+s+'</span>'}
+const endTxt=n=>[n.endereco,n.complemento,n.bairro].filter(Boolean).join(', ')+' – '+n.cidade;
+
+/* ---------- navegação ---------- */
+let view='rota';
+function show(v){view=v;document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='rota'&&map)setTimeout(()=>{map.invalidateSize();desenharMapa()},60);if(v==='nova'&&!editId)resetForm();window.scrollTo(0,0);render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+/* ---------- mapa ---------- */
+let map=null,lay=null,meMk=null,pick=null;
+function initMap(){
+ if(!window.L){$('#map').innerHTML='<p class="off">Mapa indisponível (sem internet). A lista, as diligências e as certidões continuam funcionando.</p>';return}
+ map=L.map('map').setView(CIDADES['Novo Horizonte'],13);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ lay=L.layerGroup().addTo(map);
+ map.on('click',e=>{if(!pick)return;const n=byId(pick);pick=null;if(!n)return;n.lat=e.latlng.lat;n.lng=e.latlng.lng;n.geo='manual';save();toast('Local definido no mapa.');render()});
+}
+const ico=(txt,cls)=>L.divIcon({className:'',html:'<div class="mk '+(cls||'')+'">'+esc(txt)+'</div>',iconSize:[30,30],iconAnchor:[15,15]});
+function desenharMapa(){
+ if(!map)return;lay.clearLayers();
+ const st=paradas(),r=rotaValida(),pts=[];
+ const base=[+db.cfg.baseLat,+db.cfg.baseLng];
+ L.marker(base,{icon:ico('C','base'),title:'Cartório / partida'}).addTo(lay);pts.push(base);
+ st.forEach(n=>{if(n.lat==null)return;const i=r?r.ordem.indexOf(n.id):-1;const m=L.marker([n.lat,n.lng],{icon:ico(i>=0?i+1:'•',i>=0?'':'g')}).addTo(lay);m.bindPopup('<b>'+esc(n.protocolo)+'</b> · '+esc(n.nome)+'<br>'+esc(endTxt(n)));m.on('click',()=>abrir(n.id));pts.push([n.lat,n.lng])});
+ if(r&&r.geo)L.polyline(r.geo,{color:'#1d2bd8',weight:5,opacity:.8}).addTo(lay);
+ if(me)pts.push([me.lat,me.lng]);
+ if(pts.length>1)map.fitBounds(pts,{padding:[30,30],maxZoom:16});
+}
+function setMe(){if(!map||!me)return;if(!meMk)meMk=L.marker([me.lat,me.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:1000}).addTo(map);else meMk.setLatLng([me.lat,me.lng])}
+
+/* ---------- filtros da rota ---------- */
+let fCid='Todas',fPer='agora';
+function paradas(todosPer){
+ const H=hoje(),pAgora=perDe(new Date().getHours());
+ return db.notas.filter(n=>n.status==='pendente'&&n.proxima&&n.proxima.data<=H&&(fCid==='Todas'||n.cidade===fCid)&&(todosPer||fPer==='todos'||n.proxima.periodo===(fPer==='agora'?pAgora:fPer)));
+}
+function rotaValida(){const r=db.rota;if(!r||r.data!==hoje())return null;const ids=new Set(paradas().map(n=>n.id));const ordem=r.ordem.filter(id=>ids.has(id));return ordem.length?{...r,ordem}:null}
+function chips(el,opts,cur,fn){el.innerHTML=opts.map(([v,l])=>'<button class="chip'+(v===cur?' on':'')+'" data-v="'+esc(v)+'">'+esc(l)+'</button>').join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.v))}
+
+/* ---------- otimização ---------- */
+function tspLocal(start,st){
+ const P=[{lat:start[0],lng:start[1]},...st.map(n=>({lat:n.lat,lng:n.lng}))];
+ const left=new Set(st.map((_,i)=>i+1));let cur=0;const ord=[0];
+ while(left.size){let best=null,bd=1e15;for(const i of left){const d=dist(P[cur],P[i]);if(d<bd){bd=d;best=i}}ord.push(best);left.delete(best);cur=best}
+ ord.push(0);
+ const L2=(a,b)=>dist(P[a],P[b]);let imp=true,guard=0;
+ while(imp&&guard++<200){imp=false;for(let i=1;i<ord.length-2;i++)for(let k=i+1;k<ord.length-1;k++){const a=ord[i-1],b=ord[i],c=ord[k],d=ord[k+1];if(L2(a,c)+L2(b,d)<L2(a,b)+L2(c,d)-0.5){ord.splice(i,k-i+1,...ord.slice(i,k+1).reverse());imp=true}}}
+ return ord.slice(1,-1).map(i=>st[i-1].id);
+}
+async function otimizar(){
+ const st=paradas().filter(n=>n.lat!=null);
+ if(!st.length)return toast('Nenhuma diligência com localização para este filtro.');
+ const start=me?[me.lat,me.lng]:[+db.cfg.baseLat,+db.cfg.baseLng];
+ $('#bOtim').disabled=true;$('#bOtim').textContent='Calculando...';
+ let r={data:hoje(),ordem:null,geo:null,km:null,min:null,origem:me?'posição atual':'cartório'};
+ try{
+  const coords=[start,...st.map(n=>[n.lat,n.lng])].map(p=>(+p[1]).toFixed(6)+','+(+p[0]).toFixed(6)).join(';');
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+  const res=await fetch('https://router.project-osrm.org/trip/v1/driving/'+coords+'?source=first&roundtrip=true&overview=full&geometries=geojson',{signal:ctl.signal});
+  clearTimeout(to);const j=await res.json();if(j.code!=='Ok')throw new Error(j.code);
+  r.ordem=j.waypoints.map((w,i)=>({i,p:w.waypoint_index})).filter(x=>x.i>0).sort((a,b)=>a.p-b.p).map(x=>st[x.i-1].id);
+  r.geo=j.trips[0].geometry.coordinates.map(c=>[c[1],c[0]]);r.km=j.trips[0].distance/1000;r.min=j.trips[0].duration/60;
+ }catch(e){r.ordem=tspLocal(start,st);toast('Serviço de rotas indisponível: ordem calculada pela menor distância em linha reta.',5000)}
+ db.rota=r;save();$('#bOtim').disabled=false;$('#bOtim').textContent='Otimizar rota';render();
+}
+
+/* ---------- GPS / chegada ---------- */
+let me=null,watch=null;const avisados=new Set();
+function gpsTxt(){$('#gps').textContent=watch!=null?(me?'GPS ±'+Math.round(me.acc)+' m':'Buscando GPS...'):'GPS desligado'}
+function monitor(){
+ if(!navigator.geolocation)return toast('Este aparelho não oferece localização.');
+ if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;$('#bMon').textContent='Monitorar chegada';$('#bMon').classList.remove('ok');gpsTxt();return}
+ watch=navigator.geolocation.watchPosition(p=>{me={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};gpsTxt();setMe();chegada()},e=>toast('GPS: '+e.message,5000),{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+ $('#bMon').textContent='Monitor ligado';$('#bMon').classList.add('ok');gpsTxt();
+}
+function chegada(){
+ if($('#ov').classList.contains('on')||!me)return;
+ for(const n of paradas(true)){if(n.lat==null||avisados.has(n.id))continue;if(dist(me,n)<=+db.cfg.raio){avisados.add(n.id);try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}toast('Você chegou: protocolo '+n.protocolo);abrir(n.id,true);break}}
+}
+function posAgora(){return new Promise(res=>{if(!navigator.geolocation)return res(me);navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),()=>res(me),{enableHighAccuracy:true,timeout:10000,maximumAge:15000})})}
+
+/* ---------- links de navegação ---------- */
+const gmaps=n=>n.lat!=null?'https://www.google.com/maps/dir/?api=1&destination='+n.lat+','+n.lng:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(endTxt(n)+', SP');
+const waze=n=>n.lat!=null?'https://waze.com/ul?ll='+n.lat+','+n.lng+'&navigate=yes':'https://waze.com/ul?q='+encodeURIComponent(endTxt(n)+', SP');
+
+/* ---------- render ---------- */
+function render(){
+ $('#raioTxt').textContent=db.cfg.raio;$('#hsub').textContent=db.cfg.escrevente?'Escrevente: '+db.cfg.escrevente:'Notificações extrajudiciais';
+ if(view==='rota')renderRota();if(view==='lista')renderLista();if(view==='config')fillCfg();
+}
+function renderRota(){
+ const H=hoje();$('#rtitle').textContent='Rota de hoje · '+br(H);
+ chips($('#fCid'),[['Todas','Todas as cidades'],...Object.keys(CIDADES).map(c=>[c,c])],fCid,v=>{fCid=v;render()});
+ const pa=PER[perDe(new Date().getHours())].n;
+ chips($('#fPer'),[['agora','Período atual ('+pa+')'],['todos','Todos os períodos'],...PORD.map(p=>[p,PER[p].n])],fPer,v=>{fPer=v;render()});
+ const st=paradas(),r=rotaValida();
+ let ord=st.slice();if(r)ord.sort((a,b)=>{const ia=r.ordem.indexOf(a.id),ib=r.ordem.indexOf(b.id);return(ia<0?999:ia)-(ib<0?999:ib)});
+ const semGeo=st.filter(n=>n.lat==null).length;
+ $('#rsum').innerHTML='<span><b>'+st.length+'</b>diligências</span>'+(r&&r.km!=null?'<span><b>'+r.km.toFixed(1)+' km</b>percurso</span><span><b>'+Math.round(r.min)+' min</b>ao volante</span>':'')+(semGeo?'<span><b style="color:var(--bad)">'+semGeo+'</b>sem localização</span>':'');
+ const nav=$('#bNavAll');
+ if(r){const s=ord.filter(n=>n.lat!=null&&r.ordem.includes(n.id));const wp=s.slice(0,9);if(wp.length){const last=wp[wp.length-1];nav.href='https://www.google.com/maps/dir/?api=1&destination='+last.lat+','+last.lng+(wp.length>1?'&waypoints='+wp.slice(0,-1).map(n=>n.lat+','+n.lng).join('%7C'):'')+'&travelmode=driving';nav.style.display=''}else nav.style.display='none'}else nav.style.display='none';
+ $('#rlist').innerHTML=ord.length?ord.map(n=>{const i=r?r.ordem.indexOf(n.id):-1;const p=PER[n.proxima.periodo];const hAgora=new Date().getHours();const fora=n.proxima.data===H&&(hAgora<p.ini||hAgora>=p.fim);
+  return '<div class="card stop"><div class="num'+(i<0?' g':'')+'">'+(i>=0?i+1:'•')+'</div><div><div class="t">'+esc(n.nome)+'</div><div class="m">Protocolo '+esc(n.protocolo)+' · '+esc(endTxt(n))+'</div><div class="m">'+dots(n)+' Tentativa '+(n.tentativas.length+1)+' de '+db.cfg.minTent+' · '+p.n+' ('+p.ini+'h–'+p.fim+'h)'+(n.proxima.data<H?' · <span class="pill warn">atrasada</span>':'')+(fora?' · <span class="pill warn">fora do período</span>':'')+(n.lat==null?' · <span class="pill bad">sem localização</span>':'')+'</div>'+(n.obs?'<div class="m">Ref.: '+esc(n.obs)+'</div>':'')+
+  '<div class="acts"><button class="btn p s" data-a="abrir" data-id="'+n.id+'">Abrir diligência</button><a class="btn s" target="_blank" rel="noopener" href="'+esc(gmaps(n))+'">Google Maps</a><a class="btn s" target="_blank" rel="noopener" href="'+esc(waze(n))+'">Waze</a>'+(n.lat==null?'<button class="btn s" data-a="pick" data-id="'+n.id+'">Marcar no mapa</button>':'')+'</div></div></div>'}).join(''):'<div class="empty">Nenhuma diligência para este filtro hoje.<br>Lance notificações na aba <b>Lançar</b> ou veja as agendadas em <b>Notificações</b>.</div>';
+ bindActs($('#rlist'));desenharMapa();
+}
+let fSt='abertas',q='';
+function renderLista(){
+ chips($('#fSt'),[['abertas','Em andamento'],['hoje','Para hoje'],['aptas','Aptas à certidão'],['encerradas','Encerradas'],['todas','Todas']],fSt,v=>{fSt=v;render()});
+ const H=hoje(),qq=q.trim().toLowerCase();
+ let L1=db.notas.filter(n=>{const s=situacao(n);
+  if(fSt==='abertas'&&s.fim)return false;if(fSt==='encerradas'&&!s.fim)return false;if(fSt==='aptas'&&!s.apta)return false;
+  if(fSt==='hoje'&&!(n.status==='pendente'&&n.proxima&&n.proxima.data<=H))return false;
+  if(qq&&!(n.protocolo+' '+n.nome+' '+endTxt(n)+' '+(n.requerente||'')).toLowerCase().includes(qq))return false;return true});
+ L1.sort((a,b)=>((a.proxima&&a.proxima.data)||'9')<((b.proxima&&b.proxima.data)||'9')?-1:1);
+ $('#llist').innerHTML=L1.length?L1.map(n=>{const s=situacao(n);
+  return '<div class="card"><div class="row" style="justify-content:space-between"><span class="t">Protocolo '+esc(n.protocolo)+(n.registro?' · Reg. '+esc(n.registro):'')+'</span><span class="pill '+s.c+'">'+esc(s.t)+'</span></div><div style="margin-top:4px">'+esc(n.nome)+'</div><div class="m">'+esc(endTxt(n))+'</div><div class="m">'+dots(n)+' Protocolado em '+br(n.apresentacao)+' · '+diasEntre(n.apresentacao,H)+' dias'+(n.exemplo?' · <i>exemplo</i>':'')+'</div>'+
+  '<div class="acts"><button class="btn s p" data-a="abrir" data-id="'+n.id+'">'+(s.fim?'Ver ficha':'Abrir')+'</button>'+(n.certidao?'<button class="btn s" data-a="cert" data-id="'+n.id+'">Certidão</button>':'')+(s.apta?'<button class="btn s bad" data-a="neg" data-id="'+n.id+'">Emitir certidão negativa</button>':'')+(!s.fim?'<button class="btn s" data-a="edit" data-id="'+n.id+'">Editar</button>':'')+(n.lat==null&&!s.fim?'<button class="btn s" data-a="pick" data-id="'+n.id+'">Marcar no mapa</button>':'')+'<button class="btn s" data-a="del" data-id="'+n.id+'">Excluir</button></div></div>'}).join(''):'<div class="empty">Nada por aqui.</div>';
+ bindActs($('#llist'));
+}
+function bindActs(el){el.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const id=b.dataset.id,a=b.dataset.a,n=byId(id);if(!n)return;
+ if(a==='abrir')abrir(id);
+ if(a==='cert')certidao(n);
+ if(a==='neg')emitirNegativa(n);
+ if(a==='edit'){editId=id;fillForm(n);show('nova')}
+ if(a==='pick'){pick=id;show('rota');toast('Toque no mapa no local exato do endereço.',6000)}
+ if(a==='del'){if(await ask('Excluir a notificação do protocolo '+n.protocolo+'? Esta ação não pode ser desfeita.')){(n.scans||[]).forEach(x=>IDB.del(x.id).catch(()=>{}));db.notas=db.notas.filter(x=>x.id!==id);save();render()}}
+})}
+
+/* ---------- formulário ---------- */
+let editId=null;
+$('#f_cid').innerHTML=Object.keys(CIDADES).map(c=>'<option>'+c+'</option>').join('');
+$('#f_p1').innerHTML=PORD.map(p=>'<option value="'+p+'">'+PER[p].n+' ('+PER[p].ini+'h–'+PER[p].fim+'h)</option>').join('');
+$('#f_tipo').onchange=()=>{$('#l_rep').style.display=$('#f_tipo').value==='PJ'?'':'none'};
+function prazoTxt(){const a=$('#f_apres').value;if(!a){$('#f_prazo').textContent='';return}const lim=addD(a,+db.cfg.prazo1);const d1=$('#f_d1').value;$('#f_prazo').innerHTML='Prazo da 1ª diligência: até <b>'+br(lim)+'</b>. Resultado só pode ser certificado a partir de <b>'+br(addD(a,+db.cfg.prazoFinal))+'</b> (30 dias), salvo entrega positiva.'+(d1&&d1>lim?' <span class="pill bad">data agendada passa do prazo</span>':'')}
+['f_apres','f_d1'].forEach(i=>$('#'+i).addEventListener('change',prazoTxt));
+function resetForm(){$('#fNova').reset();editId=null;$('#ftitle').textContent='Lançar notificação';$('#bCancelEd').style.display='none';$('#bSalvar').textContent='Salvar e localizar no mapa';const H=hoje();$('#f_apres').value=H;let d=H;if(pd(d).getDay()===0)d=addD(d,1);$('#f_d1').value=d;$('#f_p1').value=perDe(new Date().getHours());$('#l_rep').style.display='none';prazoTxt()}
+const FM={f_prot:'protocolo',f_apres:'apresentacao',f_reg:'registro',f_req:'requerente',f_nome:'nome',f_tipo:'tipo',f_doc:'doc',f_rep:'representante',f_tel:'tel',f_end:'endereco',f_comp:'complemento',f_bai:'bairro',f_cid:'cidade',f_cep:'cep',f_obs:'obs'};
+function fillForm(n){for(const[k,v]of Object.entries(FM))$('#'+k).value=n[v]||'';$('#f_d1').value=n.proxima?n.proxima.data:'';$('#f_p1').value=n.proxima?n.proxima.periodo:'manha';$('#ftitle').textContent='Editar protocolo '+n.protocolo;$('#bCancelEd').style.display='';$('#bSalvar').textContent='Salvar alterações';$('#l_rep').style.display=n.tipo==='PJ'?'':'none';prazoTxt()}
+$('#bCancelEd').onclick=()=>{editId=null;show('lista')};
+$('#fNova').onsubmit=async e=>{
+ e.preventDefault();
+ const data={};for(const[k,v]of Object.entries(FM))data[v]=$('#'+k).value.trim();
+ if(db.notas.some(n=>n.protocolo===data.protocolo&&n.id!==editId&&n.nome.toLowerCase()===data.nome.toLowerCase()))return toast('Já existe este protocolo para este destinatário.');
+ let n=editId?byId(editId):null;const mudouEnd=!n||n.endereco!==data.endereco||n.cidade!==data.cidade||n.bairro!==data.bairro;
+ if(n)Object.assign(n,data);else{n={id:uid(),...data,status:'pendente',tentativas:[],criado:new Date().toISOString(),lat:null,lng:null};db.notas.push(n)}
+ if(n.status==='pendente')n.proxima={data:$('#f_d1').value||hoje(),periodo:$('#f_p1').value};
+ save();
+ if(mudouEnd){$('#bSalvar').disabled=true;$('#bSalvar').textContent='Localizando endereço...';const ok=await geocode(n);$('#bSalvar').disabled=false;save();toast(ok?'Notificação salva e localizada no mapa.':'Salva, mas o endereço não foi encontrado. Use "Marcar no mapa".',5000)}else toast('Alterações salvas.');
+ editId=null;resetForm();show(ok2(n)?'rota':'lista');
+};
+const ok2=n=>n.status==='pendente'&&n.proxima&&n.proxima.data<=hoje();
+async function geocode(n){
+ const c=CIDADES[n.cidade];
+ const tries=[[n.endereco,n.bairro,n.cidade],[n.endereco,n.cidade]].map(a=>a.filter(Boolean).join(', ')+', São Paulo, Brasil');
+ for(const qy of tries){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=br&q='+encodeURIComponent(qy),{headers:{'Accept-Language':'pt-BR'}});const j=await r.json();const hit=j.find(h=>!c||dist({lat:+h.lat,lng:+h.lon},{lat:c[0],lng:c[1]})<15000);if(hit){n.lat=+hit.lat;n.lng=+hit.lon;n.geo='auto';return true}}catch(e){}}
+ n.lat=null;n.lng=null;return false;
+}
+
+/* ---------- ficha da diligência ---------- */
+let padSig=null;
+function abrir(id,chegou){
+ const n=byId(id);if(!n)return;const s=situacao(n);
+ const H=hoje(),tn=n.tentativas.length+1;
+ const hist=n.tentativas.length?'<div class="hist">'+n.tentativas.map(t=>'<div><b>'+t.n+'ª</b> · '+br(dIso(t.quando))+' ('+DOW[new Date(t.quando).getDay()]+') às '+hm(t.quando)+' · '+(t.resultado==='positiva'?'<span class="pill ok">positiva</span>':'<span class="pill bad">negativa</span> '+esc(t.motivo))+(t.obs?'<br><span class="m">'+esc(t.obs)+'</span>':'')+'</div>').join('')+'</div>':'<p class="m">Nenhuma tentativa registrada.</p>';
+ const pode=n.status==='pendente'||n.status==='aguardando';
+ $('#ovc').innerHTML='<div class="hd"><div><span class="pill '+s.c+'">'+esc(s.t)+'</span><h2 style="margin:6px 0 2px">Protocolo '+esc(n.protocolo)+'</h2><div class="m">'+(n.registro?'Registro '+esc(n.registro)+' · ':'')+'Protocolado em '+br(n.apresentacao)+(n.requerente?' · Apresentante: '+esc(n.requerente):'')+'</div></div><button class="x" id="xClose" aria-label="Fechar">×</button></div>'+
+ (chegou?'<p class="pill ok" style="margin-top:8px">Você está no endereço</p>':'')+
+ '<div class="card" style="margin:12px 0"><div class="t">'+esc(n.nome)+(n.tipo==='PJ'&&n.representante?' <span class="m">(rep.: '+esc(n.representante)+')</span>':'')+'</div><div class="m">'+(n.doc?esc(n.doc)+' · ':'')+esc(endTxt(n))+'</div>'+(n.obs?'<div class="m">Ref.: '+esc(n.obs)+'</div>':'')+
+ '<div class="acts"><a class="btn s" target="_blank" rel="noopener" href="'+esc(gmaps(n))+'">Google Maps</a><a class="btn s" target="_blank" rel="noopener" href="'+esc(waze(n))+'">Waze</a>'+(n.tel?'<a class="btn s" href="tel:'+esc(n.tel.replace(/[^\d+]/g,''))+'">Ligar '+esc(n.tel)+'</a>':'')+'</div></div>'+
+ '<h3>Tentativas '+dots(n)+'</h3>'+hist+
+ (n.status==='pendente'&&n.proxima?'<p class="m">Esta é a <b>'+tn+'ª tentativa</b>. Agendada para '+br(n.proxima.data)+', período da '+PER[n.proxima.periodo].n.toLowerCase()+'.</p>':'')+
+ (n.status==='aguardando'?'<p class="m">'+negs(n)+' diligências negativas. '+(s.apta?'O prazo de 30 dias já correu: a certidão negativa pode ser emitida.':'A certidão negativa só pode ser lavrada a partir de <b>'+br(n.liberacao)+'</b> (30 dias da apresentação). Se quiser, faça uma tentativa extra.')+'</p>':'')+
+ (pode?'<div class="big"><button class="btn ok" id="bPos">Recebida<small>encerrar e gerar certidão</small></button><button class="btn bad" id="bNeg">Não notificado<small>registrar tentativa</small></button></div>':'')+
+ (s.apta?'<button class="btn bad" id="bEmNeg" style="width:100%">Emitir certidão negativa</button>':'')+
+ (n.status==='positiva'&&!n.certidao?'<button class="btn ok" id="bScanNew" style="width:100%;margin-top:8px">Digitalizar documento e gerar certidão</button>':'')+(n.status==='positiva'&&n.certidao?'<button class="btn" id="bScan" style="width:100%;margin-top:8px">Digitalizar documento'+((n.scans||[]).length?' ('+n.scans.length+' pág.)':'')+'</button>':'')+(n.certidao?'<button class="btn p" id="bVerCert" style="width:100%;margin-top:8px">Ver certidão '+(n.certidao.tipo==='positiva'?'positiva':'negativa')+'</button>':'')+
+ '<div id="fArea"></div>';
+ $('#ov').classList.add('on');
+ $('#xClose').onclick=fechar;
+ if($('#bPos'))$('#bPos').onclick=()=>formPos(n);
+ if($('#bNeg'))$('#bNeg').onclick=()=>formNeg(n);
+ if($('#bEmNeg'))$('#bEmNeg').onclick=()=>emitirNegativa(n);
+ if($('#bVerCert'))$('#bVerCert').onclick=()=>certidao(n);
+ if($('#bScan'))$('#bScan').onclick=()=>formScan(n,false);
+ if($('#bScanNew'))$('#bScanNew').onclick=()=>formScan(n,true);
+}
+function fechar(){$('#ov').classList.remove('on');padSig=null;render()}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')fechar()});
+const agoraLocal=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+function formPos(n){
+ $('#fArea').innerHTML='<form id="fp" class="card"><h3 style="margin-top:0">Notificação recebida</h3><div class="rad">'+
+ '<label><input type="radio" name="modo" value="destinatario" checked> Pelo(a) próprio(a) destinatário(a)</label>'+
+ '<label><input type="radio" name="modo" value="representante"> Por representante legal ou procurador com poderes</label>'+
+ '<label><input type="radio" name="modo" value="recusa"> Destinatário(a) recusou-se a receber ou a assinar</label></div>'+
+ '<div class="g"><label>Nome de quem recebeu<input id="p_nome" value="'+esc(n.tipo==='PJ'?(n.representante||''):n.nome)+'"></label><label>Documento (RG/CPF)<input id="p_doc"></label><label id="l_qual" style="display:none">Qualidade (cargo / procuração)<input id="p_qual" placeholder="Sócio-administrador, procurador..."></label><label>Data e hora<input id="p_dt" type="datetime-local" value="'+agoraLocal()+'"></label></div>'+
+ '<div id="sigBox"><h3>Assinatura de quem recebeu</h3><canvas class="sig" id="sig"></canvas><div class="row" style="margin-top:6px"><button type="button" class="btn s" id="sigClr">Limpar assinatura</button></div></div>'+
+ '<label style="margin-top:10px">Foto do local (opcional)<input id="p_foto" type="file" accept="image/*" capture="environment"></label>'+
+ '<label style="margin-top:10px">Observações<textarea id="p_obs"></textarea></label>'+
+ '<button class="btn ok" style="width:100%;margin-top:12px" type="submit">Encerrar e gerar certidão positiva</button></form>';
+ padSig=mkPad($('#sig'));$('#sigClr').onclick=()=>padSig.clear();
+ document.querySelectorAll('#fp input[name=modo]').forEach(r=>r.onchange=()=>{const m=document.querySelector('#fp input[name=modo]:checked').value;$('#sigBox').style.display=m==='recusa'?'none':'';$('#l_qual').style.display=m==='representante'?'':'none';if(m==='recusa'||m==='destinatario')$('#p_nome').value=n.nome;else $('#p_nome').value=n.representante||'';if(m!=='recusa')setTimeout(()=>padSig.resize(),30)});
+ $('#fp').scrollIntoView({behavior:'smooth'});
+ $('#fp').onsubmit=async e=>{e.preventDefault();
+  const modo=document.querySelector('#fp input[name=modo]:checked').value;
+  if(modo!=='recusa'&&!padSig.has())return toast('Colha a assinatura de quem recebeu.');
+  if(!$('#p_nome').value.trim())return toast('Informe o nome de quem recebeu.');
+  const pos=await posAgora();const f=$('#p_foto').files[0];
+  registrar(n,{resultado:'positiva',modo,recebedor:{nome:$('#p_nome').value.trim(),doc:$('#p_doc').value.trim(),qualidade:$('#p_qual').value.trim()},assinatura:modo==='recusa'?null:padSig.data(),foto:f?await comprimir(f):null,obs:$('#p_obs').value.trim(),quando:new Date($('#p_dt').value||Date.now()).toISOString(),pos});
+ };
+}
+function formNeg(n){
+ $('#fArea').innerHTML='<form id="fn" class="card"><h3 style="margin-top:0">Tentativa sem êxito</h3><div class="g"><label class="full">Ocorrência<select id="n_mot">'+MOT_NEG.map(m=>'<option>'+esc(m)+'</option>').join('')+'</select></label><label>Informação prestada por (se houver)<input id="n_inf" placeholder="Nome e relação (vizinho...)"></label><label>Data e hora<input id="n_dt" type="datetime-local" value="'+agoraLocal()+'"></label></div>'+
+ '<label style="margin-top:10px">Foto do local (opcional)<input id="n_foto" type="file" accept="image/*" capture="environment"></label>'+
+ '<label style="margin-top:10px">Observações<textarea id="n_obs" placeholder="Ex.: deixado aviso de comparecimento na caixa de correio"></textarea></label>'+
+ '<button class="btn bad" style="width:100%;margin-top:12px" type="submit">Registrar tentativa negativa</button></form>';
+ $('#fn').scrollIntoView({behavior:'smooth'});
+ $('#fn').onsubmit=async e=>{e.preventDefault();const pos=await posAgora();const f=$('#n_foto').files[0];
+  registrar(n,{resultado:'negativa',motivo:$('#n_mot').value,informante:$('#n_inf').value.trim(),foto:f?await comprimir(f):null,obs:$('#n_obs').value.trim(),quando:new Date($('#n_dt').value||Date.now()).toISOString(),pos});
+ };
+}
+function registrar(n,t){
+ t.n=n.tentativas.length+1;t.periodo=perDe(new Date(t.quando).getHours());t.escrevente=db.cfg.escrevente||'';t.registradoEm=new Date().toISOString();
+ if(t.pos){t.lat=t.pos.lat;t.lng=t.pos.lng;t.acc=t.pos.acc}delete t.pos;
+ if(t.lat!=null&&n.lat!=null)t.distEnd=Math.round(dist({lat:t.lat,lng:t.lng},n));
+ n.tentativas.push(t);
+ if(t.resultado==='positiva'){n.status='positiva';n.proxima=null;save();abrir(n.id);formScan(n,true);return}
+ if(negs(n)>=+db.cfg.minTent){n.status='aguardando';n.proxima=null;n.liberacao=addD(n.apresentacao,+db.cfg.prazoFinal);save();
+  if(hoje()>=n.liberacao){toast('3ª tentativa negativa. Prazo de 30 dias cumprido: certidão negativa liberada.',5000);abrir(n.id)}else{toast('3ª tentativa negativa. Certidão negativa liberada em '+br(n.liberacao)+'.',6000);abrir(n.id)}return}
+ n.status='pendente';n.proxima=agendarProxima(n);save();
+ toast('Próxima tentativa: '+br(n.proxima.data)+' ('+DOW[pd(n.proxima.data).getDay()]+'), período da '+PER[n.proxima.periodo].n.toLowerCase()+'.',6000);
+ abrir(n.id);
+}
+async function emitirNegativa(n){if(!(await ask('Emitir a certidão negativa do protocolo '+n.protocolo+' e encerrar a notificação?')))return;n.status='negativa';emitir(n,'negativa')}
+async function emitir(n,tipo){n.certidao={tipo,emitida:new Date().toISOString(),escrevente:db.cfg.escrevente||''};n.certidao.codigo=await codigo(n);save();$('#ov').classList.remove('on');certidao(n);render()}
+async function codigo(n){const base=JSON.stringify([n.protocolo,n.registro,n.nome,n.endereco,n.tentativas.map(t=>[t.quando,t.resultado,t.motivo||'',t.recebedor&&t.recebedor.nome||'',t.lat||'',t.lng||'']),n.certidao.tipo,n.certidao.emitida]);
+ try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(base));return[...new Uint8Array(h)].slice(0,10).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{4}/g).join('-')}catch(e){let h=2166136261;for(const ch of base){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16).toUpperCase()}}
+
+/* ---------- assinatura e foto ---------- */
+function mkPad(cv){const ctx=cv.getContext('2d');let draw=false,has=false,last=null;
+ function resize(){const r=cv.getBoundingClientRect();if(!r.width)return;cv.width=r.width*2;cv.height=r.height*2;ctx.setTransform(2,0,0,2,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,r.width,r.height);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0a0a40';has=false}
+ const P=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.onpointerdown=e=>{draw=true;last=P(e);cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!draw)return;const p=P(e);ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p;has=true};
+ cv.onpointerup=cv.onpointercancel=()=>{draw=false};
+ setTimeout(resize,30);
+ return{clear:resize,resize,has:()=>has,data:()=>cv.toDataURL('image/png')}}
+const TIPOS_DOC=['Capa / recibo de entrega assinado','Documento de identidade de quem recebeu','Procuração ou contrato social','Outro documento'];
+function formScan(n,novo){
+ n.scans=n.scans||[];
+ $('#fArea').innerHTML='<div class="card" id="sc"><h3 style="margin-top:0">'+(novo?'Recebida ✓ · Digitalize o documento':'Digitalizar documento')+'</h3><p class="note">Fotografe a capa assinada (e, se for o caso, o documento de quem recebeu). Enquadre só o papel na foto: o app converte para preto e branco e clareia o fundo, com aspecto de digitalização. Pode adicionar várias páginas.</p>'+
+ '<div class="g"><label>Tipo de documento<select id="s_tipo">'+TIPOS_DOC.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select></label><label style="display:flex;gap:10px;align-items:center;align-self:end;color:var(--ink);font-weight:500"><input type="checkbox" id="s_fx" checked style="width:20px;height:20px;min-height:0;margin:0;display:inline"> Efeito scanner (preto e branco)</label></div>'+
+ '<label class="btn p" style="width:100%;margin-top:10px;color:#fff;font-size:16px">Escanear página (câmera)<input id="s_cam" type="file" accept="image/*" capture="environment" hidden></label>'+
+ '<label class="btn" style="width:100%;margin-top:8px;font-size:16px;color:var(--ink)">Escolher da galeria<input id="s_gal" type="file" accept="image/*" multiple hidden></label>'+
+ '<div class="scans" id="s_list"></div>'+
+ (novo?'<button class="btn ok" id="s_ok" style="width:100%;margin-top:6px">Concluir e gerar certidão positiva</button>':'<button class="btn p" id="s_ok" style="width:100%;margin-top:6px">Concluir</button>')+'</div>';
+ $('#sc').scrollIntoView({behavior:'smooth'});
+ const lista=async()=>{const el=$('#s_list');if(!el)return;const its=await Promise.all(n.scans.map(async x=>[x,await IDB.get(x.id).catch(()=>null)]));el.innerHTML=its.map(([x,img],i)=>'<figure><img src="'+(img||'')+'" alt="Página '+(i+1)+'"><figcaption>'+(i+1)+'. '+esc(x.tipo)+'</figcaption><button type="button" data-id="'+x.id+'" aria-label="Remover página">×</button></figure>').join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(!(await ask('Remover esta página digitalizada?')))return;await IDB.del(b.dataset.id).catch(()=>{});n.scans=n.scans.filter(x=>x.id!==b.dataset.id);save();lista()})};
+ const add=async files=>{for(const f of files){toast('Processando página...');const img=await digitalizar(f,$('#s_fx').checked);if(!img){toast('Não foi possível ler a imagem.');continue}const id='sc_'+uid();try{await IDB.put(id,img)}catch(e){toast('Sem espaço para guardar a imagem neste aparelho.',5000);continue}n.scans.push({id,tipo:$('#s_tipo').value,quando:new Date().toISOString()});save()}toast(n.scans.length+' página(s) digitalizada(s).');lista()};
+ $('#s_cam').onchange=e=>{add([...e.target.files]);e.target.value=''};
+ $('#s_gal').onchange=e=>{add([...e.target.files]);e.target.value=''};
+ $('#s_ok').onclick=async()=>{if(novo){if(!n.scans.length&&!(await ask('Nenhum documento digitalizado. Gerar a certidão assim mesmo?')))return;emitir(n,'positiva')}else{$('#ov').classList.remove('on');certidao(n)}};
+ lista();
+}
+function digitalizar(file,fx){return new Promise(res=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1700/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
+ if(fx){const d=x.getImageData(0,0,c.width,c.height),a=d.data,h=new Uint32Array(256);for(let i=0;i<a.length;i+=4){const g=(a[i]*.299+a[i+1]*.587+a[i+2]*.114)|0;a[i]=g;h[g]++}
+  const tot=a.length/4;let lo=0,hi=255,acc=0;for(let i=0;i<256;i++){acc+=h[i];if(acc>tot*.04){lo=i;break}}acc=0;for(let i=255;i>=0;i--){acc+=h[i];if(acc>tot*.25){hi=i;break}}if(hi-lo<30){lo=Math.max(0,lo-20);hi=Math.min(255,hi+20)}
+  const k=255/Math.max(1,hi-lo);for(let i=0;i<a.length;i+=4){let v=(a[i]-lo)*k;v=v<0?0:v>255?255:v;v=v>235?255:v;a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0)}
+ res(c.toDataURL('image/jpeg',fx?.62:.7))};img.onerror=()=>res(null);img.src=URL.createObjectURL(file)})}
+function comprimir(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1000/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.6))};img.onerror=()=>res(null);img.src=URL.createObjectURL(file)})}
+
+/* ---------- certidões ---------- */
+async function certidao(n){
+ const c=db.cfg,ct=n.certidao;if(!ct)return;
+ const anexos=await Promise.all((n.scans||[]).map(async x=>[x,await IDB.get(x.id).catch(()=>null)]));
+ const pos=n.tentativas.find(t=>t.resultado==='positiva');
+ const dest='<b>'+esc(n.nome.toUpperCase())+'</b>'+(n.doc?', inscrito(a) sob o nº '+esc(n.doc):'');
+ const end=esc(endTxt(n).replace(' – ',', '))+', Estado de São Paulo';
+ const prot='protocolado sob o nº '+esc(n.protocolo)+' em '+br(n.apresentacao)+(n.registro?' e registrado sob o nº '+esc(n.registro):'')+(n.requerente?', a requerimento de '+esc(n.requerente):'');
+ const loc=t=>t.lat!=null?'Coordenadas registradas no ato: '+t.lat.toFixed(6)+', '+t.lng.toFixed(6)+' (precisão ± '+Math.round(t.acc||0)+' m'+(t.distEnd!=null?'; '+t.distEnd+' m do ponto cadastrado':'')+').':'Localização do aparelho não disponível no ato.';
+ const tabela=ts=>'<table><thead><tr><th>Nº</th><th>Data</th><th>Dia</th><th>Hora</th><th>Ocorrência</th></tr></thead><tbody>'+ts.map(t=>'<tr><td>'+t.n+'ª</td><td>'+br(dIso(t.quando))+'</td><td>'+DOW[new Date(t.quando).getDay()]+'</td><td>'+hm(t.quando)+'</td><td>'+(t.resultado==='positiva'?'Notificação entregue':esc(t.motivo))+(t.informante?'. Informação prestada por '+esc(t.informante):'')+(t.obs?'. '+esc(t.obs):'')+'</td></tr>').join('')+'</tbody></table>';
+ let corpo='';
+ if(ct.tipo==='positiva'){
+  const d=dIso(pos.quando),r=pos.recebedor||{};
+  let modo='';
+  if(pos.modo==='destinatario')modo='na própria pessoa do(a) destinatário(a), a quem li e entreguei uma via do documento registrado, tendo exarado sua ciência e assinatura'+(r.doc?' (documento '+esc(r.doc)+')':'');
+  if(pos.modo==='representante')modo='na pessoa de <b>'+esc(r.nome)+'</b>'+(r.doc?', documento '+esc(r.doc):'')+(r.qualidade?', na qualidade de '+esc(r.qualidade):'')+', que declarou ter poderes para recebê-la, a quem entreguei uma via do documento registrado, tendo exarado sua ciência e assinatura';
+  if(pos.modo==='recusa')modo='na própria pessoa do(a) destinatário(a), que, ciente do inteiro teor do documento, recusou-se a recebê-lo e a apor sua assinatura, pelo que o(a) dou por notificado(a)';
+  corpo='<p>CERTIFICO, para os devidos fins, que, em cumprimento ao requerimento de notificação extrajudicial '+prot+', dirigi-me ao endereço '+end+', e ali, aos '+extenso(d)+', às '+hm(pos.quando)+'min, NOTIFIQUEI '+dest+', '+modo+'.</p>'+
+  (n.tentativas.length>1?'<p>A entrega ocorreu na '+pos.n+'ª diligência. Diligências realizadas:</p>'+tabela(n.tentativas):'<p>A entrega ocorreu na 1ª diligência.</p>')+
+  (pos.assinatura?'<p style="margin-bottom:0">Assinatura de quem recebeu:</p><img class="sigimg" src="'+pos.assinatura+'" alt="Assinatura"><p class="m" style="font-size:13px">'+esc(r.nome)+'</p>':'')+
+  (pos.obs?'<p>Observações: '+esc(pos.obs)+'</p>':'')+'<p style="font-size:13px">'+loc(pos)+'</p>'+(pos.foto?'<img class="foto" src="'+pos.foto+'" alt="Foto do local">':'');
+ }else{
+  const dias=diasEntre(n.apresentacao,dIso(ct.emitida));
+  corpo='<p>CERTIFICO, para os devidos fins, que, em cumprimento ao requerimento de notificação extrajudicial '+prot+', dirigido a '+dest+', no endereço '+end+', realizei '+n.tentativas.length+' ('+(['','uma','duas','três','quatro','cinco','seis','sete','oito'][n.tentativas.length]||n.tentativas.length)+') diligências, em dias e horários diversos, conforme o quadro abaixo, e DEIXEI DE NOTIFICAR o(a) destinatário(a) pelos motivos ali consignados.</p>'+tabela(n.tentativas)+
+  '<p>Decorridos '+dias+' dias da apresentação do documento e realizadas, no mínimo, três diligências, a notificação resultou <b>NEGATIVA (INEXITOSA)</b>.</p>'+n.tentativas.filter(t=>t.lat!=null).map(t=>'<p style="font-size:13px;margin:0 0 4px">'+t.n+'ª diligência: '+loc(t)+'</p>').join('');
+ }
+ const emi=dIso(ct.emitida),cidadeSede=(c.subt.split(',')[0]||'').trim();
+ $('#certDoc').innerHTML='<div class="top"><b>'+esc(c.serventia)+'</b><span>'+esc(c.subt)+'</span><span>'+esc(c.endereco)+(c.tel?' · '+esc(c.tel):'')+'</span></div>'+
+ '<h4>CERTIDÃO DE NOTIFICAÇÃO '+(ct.tipo==='positiva'?'– POSITIVA':'– NEGATIVA')+'</h4><div class="sub">Protocolo nº '+esc(n.protocolo)+(n.registro?' · Registro nº '+esc(n.registro):'')+'</div>'+corpo+
+ '<p>O resultado será averbado à margem do respectivo registro, nos termos do art. 160 da Lei nº 6.015/1973 e do item 42 do Capítulo XIX, Tomo II, das Normas de Serviço da Corregedoria Geral da Justiça do Estado de São Paulo. O referido é verdade e dou fé.</p>'+
+ '<p style="text-align:right">'+esc(cidadeSede||'Novo Horizonte')+', '+extenso(emi)+'.</p>'+
+ '<div class="ass"><div>'+esc(ct.escrevente||'________________________')+'<br>Escrevente autorizado(a)</div></div>'+
+ '<div class="cod">Código de controle: '+esc(ct.codigo)+' · gerado em '+br(emi)+' às '+hm(ct.emitida)+' pelo sistema de diligências. Documento sujeito à conferência e assinatura do escrevente/Oficial.'+(anexos.length?' Acompanham esta certidão '+anexos.length+' página(s) de documento(s) digitalizado(s).':'')+'</div>'+
+ anexos.filter(a=>a[1]).map(([x,img],i)=>'<div class="anexo"><div class="sub"><b>Anexo '+(i+1)+'</b> · '+esc(x.tipo)+' · Protocolo nº '+esc(n.protocolo)+' · digitalizado em '+br(dIso(x.quando))+' às '+hm(x.quando)+'</div><img src="'+img+'" alt="Anexo '+(i+1)+'"></div>').join('');
+ $('#cert').classList.add('on');
+}
+$('#cPrint').onclick=()=>window.print();
+$('#cClose').onclick=()=>{$('#cert').classList.remove('on');render()};
+$('#cCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#certDoc').innerText);toast('Texto copiado.')}catch(e){toast('Não foi possível copiar neste navegador.')}};
+
+/* ---------- configurações ---------- */
+const CF=['serventia','subt','endereco','tel','oficial','escrevente','intervalo','minTent','prazo1','prazoFinal','raio','baseLat','baseLng'];
+function fillCfg(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#fCfg'))return;CF.forEach(k=>$('#c_'+k).value=db.cfg[k]??'')}
+$('#fCfg').onsubmit=e=>{e.preventDefault();CF.forEach(k=>{const v=$('#c_'+k).value.trim();db.cfg[k]=['intervalo','minTent','prazo1','prazoFinal','raio','baseLat','baseLng'].includes(k)?(+v.replace(',','.')||DEF_CFG[k]):v});if(db.cfg.minTent<3)db.cfg.minTent=3;if(db.cfg.prazo1>15)db.cfg.prazo1=15;if(db.cfg.prazoFinal<30)db.cfg.prazoFinal=30;save();toast('Configurações salvas.');document.activeElement.blur();render()};
+$('#bBaseGps').onclick=async()=>{const p=await posAgora();if(!p)return toast('Localização indisponível.');$('#c_baseLat').value=p.lat.toFixed(6);$('#c_baseLng').value=p.lng.toFixed(6);toast('Posição capturada. Clique em Salvar.')};
+$('#bExp').onclick=async()=>{const scans={};for(const n of db.notas)for(const x of n.scans||[]){const v=await IDB.get(x.id).catch(()=>null);if(v)scans[x.id]=v}const b=new Blob([JSON.stringify({...db,scans},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='diligencias-rtd-'+hoje()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('#bImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.notas))throw 0;
+ const modo=await ask('Juntar '+d.notas.length+' notificações do arquivo às deste aparelho? (Protocolos repetidos ficam com a versão que tiver mais tentativas.)');if(!modo)return;
+ for(const[k,v]of Object.entries(d.scans||{})){try{await IDB.put(k,v)}catch(e){}}
+ for(const n of d.notas){const i=db.notas.findIndex(x=>x.id===n.id);if(i<0)db.notas.push(n);else if((n.tentativas||[]).length>=db.notas[i].tentativas.length)db.notas[i]=n}
+ save();toast('Backup importado.');render()}catch(err){toast('Arquivo inválido.')}e.target.value=''};
+$('#bZerar').onclick=async()=>{if(await ask('Apagar TODAS as notificações deste aparelho? Faça um backup antes. Não pode ser desfeito.')){db.notas=[];db.rota=null;save();render()}};
+$('#bDemo').onclick=()=>{
+ const H=hoje(),mk=(o)=>({id:uid(),status:'pendente',tentativas:[],criado:new Date().toISOString(),exemplo:true,tipo:'PF',...o});
+ const ago=(d,h)=>{const x=pd(addD(H,-d));x.setHours(h,15);return x.toISOString()};
+ const ex=[
+  mk({protocolo:'90001',apresentacao:addD(H,-1),registro:'70001',requerente:'Exemplo Requerente',nome:'Maria Aparecida Exemplo',endereco:'Rua Exemplo A, 100',bairro:'Centro',cidade:'Novo Horizonte',lat:-21.4652,lng:-49.2236,proxima:{data:H,periodo:'manha'}}),
+  mk({protocolo:'90002',apresentacao:addD(H,-2),registro:'70002',requerente:'Exemplo Requerente',nome:'João Exemplo da Silva',endereco:'Rua Exemplo B, 250',bairro:'Vila Real',cidade:'Novo Horizonte',lat:-21.4721,lng:-49.2154,proxima:{data:H,periodo:'tarde'}}),
+  mk({protocolo:'90003',apresentacao:addD(H,-8),registro:'70003',requerente:'Exemplo Imobiliária',nome:'Comércio Exemplo Ltda.',tipo:'PJ',representante:'Carlos Exemplo',endereco:'Avenida Exemplo, 900',bairro:'Centro',cidade:'Itajobi',lat:-21.3189,lng:-49.0561,tentativas:[{n:1,resultado:'negativa',motivo:MOT_NEG[0],quando:ago(5,9),periodo:'manha'}],proxima:{data:H,periodo:'tarde'}}),
+  mk({protocolo:'90004',apresentacao:addD(H,-12),registro:'70004',requerente:'Exemplo Requerente',nome:'Ana Exemplo Souza',endereco:'Rua Exemplo C, 45',bairro:'Centro',cidade:'Marapoama',lat:-21.2573,lng:-49.1318,tentativas:[{n:1,resultado:'negativa',motivo:MOT_NEG[0],quando:ago(9,10),periodo:'manha'},{n:2,resultado:'negativa',motivo:MOT_NEG[1],informante:'Vizinha (exemplo)',quando:ago(5,15),periodo:'tarde'}],proxima:{data:H,periodo:'noite'}}),
+  mk({protocolo:'90005',apresentacao:addD(H,-33),registro:'70005',requerente:'Exemplo Requerente',nome:'Pedro Exemplo Lima',endereco:'Rua Exemplo D, 12',bairro:'Jardim',cidade:'Novo Horizonte',lat:-21.4610,lng:-49.2290,status:'aguardando',liberacao:addD(H,-3),tentativas:[{n:1,resultado:'negativa',motivo:MOT_NEG[2],quando:ago(30,9),periodo:'manha'},{n:2,resultado:'negativa',motivo:MOT_NEG[0],quando:ago(26,14),periodo:'tarde'},{n:3,resultado:'negativa',motivo:MOT_NEG[0],quando:ago(22,18),periodo:'noite'}],proxima:null})
+ ];
+ db.notas.push(...ex);save();toast('5 notificações de exemplo carregadas.');show('rota');
+};
+
+/* ---------- boot ---------- */
+$('#bOtim').onclick=otimizar;$('#bMon').onclick=monitor;
+$('#q').addEventListener('input',e=>{q=e.target.value;renderLista()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#cert').classList.contains('on'))$('#cClose').click();else if($('#ov').classList.contains('on'))fechar()}});
+initMap();resetForm();render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+window.__rtd={agendarProxima,situacao,tspLocal,db:()=>db,registrar,addD};
+}
+</script>
+</body>
+</html>
