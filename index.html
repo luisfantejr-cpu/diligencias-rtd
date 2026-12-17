@@ -253,7 +253,8 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
     <button class="btn" id="bExp">Baixar backup (.json)</button>
     <label class="btn" style="color:var(--ink);font-size:16px">Importar backup<input id="bImp" type="file" accept="application/json,.json" hidden></label>
     <button class="btn" id="bDemo">Carregar exemplos</button>
-    <button class="btn bad" id="bZerar">Apagar tudo</button>
+    <button class="btn bad" id="bZerar">Apagar notificações</button>
+    <button class="btn bad" id="bReset">Reiniciar o app do zero</button>
    </div>
   </div>
  </section>
@@ -823,6 +824,16 @@ $('#bDemo').onclick=()=>{
  db.notas.push(...ex);save();toast('5 notificações de exemplo carregadas.');show('rota');
 };
 
+$('#bReset').onclick=async()=>{
+ if(!isGestor(user))return toast('Somente o gestor pode reiniciar o app.');
+ if(!(await ask('Reiniciar o app do zero? Apaga notificações, digitalizações, funcionários, registros e configurações deste aparelho. Faça backup antes. Não pode ser desfeito.')))return;
+ $('#ovc').innerHTML='<div class="hd"><h2 style="margin:0">Confirme com seu PIN</h2><button class="x" id="xClose" aria-label="Fechar">×</button></div><form id="fRst" class="g" autocomplete="off"><label class="full">PIN de '+esc(user.nome)+'<input id="rs_p" type="password" inputmode="numeric" maxlength="8"></label><button class="btn bad full" type="submit">Apagar tudo e reiniciar</button></form>';
+ $('#ov').classList.add('on');$('#xClose').onclick=fechar;
+ $('#fRst').onsubmit=async e=>{e.preventDefault();if(pinHash(user,$('#rs_p').value)!==user.pin)return toast('PIN incorreto.');
+  for(const n of db.notas)for(const x of n.scans||[])await IDB.del(x.id).catch(()=>{});
+  try{localStorage.removeItem(KEY);localStorage.removeItem(SKEY)}catch(e){}
+  location.reload()};
+};
 /* ---------- boot ---------- */
 $('#bOtim').onclick=otimizar;$('#bMon').onclick=monitor;
 $('#q').addEventListener('input',e=>{q=e.target.value;renderLista()});
