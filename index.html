@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diligências RTD</title>
-<meta name="theme-color" content="#1d2bd8">
+<meta name="theme-color" content="#0e1d42">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,27 +14,30 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.gstatic.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap">
 <style>
-:root{--bg:#f4f5fb;--card:#fff;--ink:#14110f;--mut:#5b5f73;--line:#dfe2ee;--acc:#1d2bd8;--acc2:#e8eafc;--ok:#127a3e;--okb:#e3f4ea;--bad:#b3261e;--badb:#fbe7e5;--warn:#8a5a00;--warnb:#fff1d6}
+:root{--bg:#f3f6fa;--card:#fff;--ink:#1c1c1c;--mut:#556070;--line:#dce3ec;--acc:#008bd2;--navy:#0e1d42;--gold:#f2b705;--acc2:#e3f2fb;--ok:#127a3e;--okb:#e3f4ea;--bad:#b3261e;--badb:#fbe7e5;--warn:#8a5a00;--warnb:#fff1d6}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-header{background:var(--acc);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:500}
-header h1{font:600 20px/1.1 Spectral,serif;margin:0;flex:1}
-header small{display:block;font:12px Inter,sans-serif;opacity:.85}
-#gps{font-size:13px;background:rgba(255,255,255,.16);border-radius:99px;padding:4px 10px;white-space:nowrap}
+header{background:#fff;color:var(--navy);padding:8px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:500;border-bottom:3px solid var(--acc);box-shadow:0 2px 6px rgba(14,29,66,.08)}
+header img{height:42px;width:auto;flex:none}
+header h1{font:800 18px/1.1 Overpass,Arial,sans-serif;margin:0;flex:1;color:var(--navy);white-space:nowrap;overflow:hidden}header h1 small{overflow:hidden;text-overflow:ellipsis}
+header small{display:block;font:12px Arial,sans-serif;color:var(--mut);margin-top:2px}
+#gps{font-size:12px;background:var(--acc2);color:var(--navy);border-radius:99px;padding:4px 10px;white-space:nowrap}
+#uchip{font-size:12px;background:var(--navy);color:#fff;border-radius:99px;padding:4px 10px;white-space:nowrap;max-width:40vw;overflow:hidden;text-overflow:ellipsis}
 main{max-width:1100px;margin:0 auto;padding:12px 12px 96px}
 section{display:none}section.on{display:block}
-h2{font:600 24px/1.15 Spectral,serif;margin:8px 0 12px}
+h2{font:800 24px/1.15 Overpass,Arial,sans-serif;margin:8px 0 12px;color:var(--navy)}
+h3{color:var(--navy)}
 h3{font-size:16px;margin:18px 0 8px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:600;padding-bottom:env(safe-area-inset-bottom)}
 nav button{background:none;border:0;padding:10px 4px 12px;font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;cursor:pointer}
 nav button svg{width:22px;height:22px}
 nav button.on{color:var(--acc)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:100px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
 .btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -44,14 +47,14 @@ nav button.on{color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;cursor:pointer;min-height:38px}
-.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 #map{height:46vh;min-height:280px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#e6e8f2;margin:10px 0}
 #map .off{padding:24px;color:var(--mut)}
 .sum{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:4px 0 8px}
 .sum b{color:var(--ink);font-size:20px;display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 .stop{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
-.num{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.num{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700}
 .num.g{background:#9aa0b8}
 .t{font-weight:700}
 .m{color:var(--mut);font-size:14px}
@@ -70,6 +73,7 @@ textarea{resize:vertical;min-height:70px}
 .empty{text-align:center;color:var(--mut);padding:28px 12px}
 #ov,#cert,#ask{position:fixed;inset:0;background:rgba(15,17,35,.55);z-index:1000;display:none;align-items:flex-end;justify-content:center}
 #ov.on,#cert.on,#ask.on{display:flex}
+#login{position:fixed;inset:0;z-index:1500;display:none;background:linear-gradient(160deg,#0e1d42 0%,#0e1d42 55%,#008bd2 100%);overflow:auto}#login.on{display:block}.lwrap{max-width:460px;margin:0 auto;padding:28px 16px}.lwrap img{display:block;height:64px;margin:0 auto 18px;background:#fff;border-radius:12px;padding:8px 14px}.lwrap .sheet{border-radius:18px;max-height:none}
 .sheet{background:#fff;width:100%;max-width:680px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 24px}
 @media(min-width:700px){#ov,#ask{align-items:center}.sheet{border-radius:18px}}
 .sheet .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
@@ -80,6 +84,8 @@ textarea{resize:vertical;min-height:70px}
 canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;touch-action:none;background:#fff;display:block}
 .scans{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0}.scans figure{margin:0;position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.scans img{width:100%;height:120px;object-fit:cover;display:block}.scans figcaption{font-size:11px;padding:2px 6px;color:var(--mut)}.scans button{position:absolute;top:2px;right:2px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;cursor:pointer}
 .a4 .anexo{page-break-before:always;break-before:page;margin-top:28px}.a4 .anexo img{max-width:100%;max-height:900px;display:block;margin:8px auto;border:1px solid #ccc}
+.auto{background:#fff7d6!important;border-color:#d9a400!important}
+#o_res details{margin-top:8px}#o_res pre{white-space:pre-wrap;font-size:12px;max-height:240px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
 .hist{border-left:3px solid var(--line);padding-left:12px;margin:8px 0}
 .hist div{margin:6px 0;font-size:14px}
 .rad{display:flex;flex-direction:column;gap:6px;margin:6px 0}
@@ -87,15 +93,15 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
 .rad input{width:20px;height:20px;margin:0}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:2000;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw}
 #toast.on{opacity:1}
-.mk{background:var(--acc);color:#fff;border:2px solid #fff;border-radius:50%;width:30px!important;height:30px!important;display:grid!important;place-items:center;font:700 13px Inter,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.mk.g{background:#7b8099}.mk.base{background:var(--ink);border-radius:8px}
+.mk{background:var(--navy);color:#fff;border:2px solid #fff;border-radius:50%;width:30px!important;height:30px!important;display:grid!important;place-items:center;font:700 13px Inter,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.mk.g{background:#7b8099}.mk.base{background:var(--gold);color:var(--navy);border-radius:8px}
 .me{width:18px!important;height:18px!important;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
 /* certidão */
 #cert{align-items:stretch;overflow:auto}
 #cert .wrap{width:100%;max-width:860px;margin:0 auto;padding:12px}
 #cert .bar{position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:8px 0}
 .a4{background:#fff;color:#111;padding:48px 56px;font:15px/1.65 Spectral,Georgia,serif;box-shadow:0 4px 30px rgba(0,0,0,.3)}
-.a4 .top{text-align:center;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:18px}
+.a4 .top{text-align:center;border-bottom:3px solid #008bd2;padding-bottom:10px;margin-bottom:18px}.a4 .top img{height:64px;display:block;margin:0 auto 6px}.a4 .top i{display:block;font:italic 13px Arial,sans-serif;color:#0e1d42;margin-top:2px}
 .a4 .top b{display:block;font-size:16px;text-transform:uppercase;letter-spacing:.02em}
 .a4 .top span{display:block;font:12px Inter,sans-serif;color:#333}
 .a4 h4{text-align:center;font-size:18px;margin:10px 0 2px}
@@ -122,8 +128,9 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
 </head>
 <body>
 <header>
+ <img src="https://oritdpjnovohorizonte.com.br/wp-content/uploads/2025/11/cropped-nova-logo_Novo-Horizonte-SP-scaled-2.png" alt="Registro de Imóveis · Novo Horizonte" onerror="this.style.display='none'">
  <h1>Diligências RTD<small id="hsub">Notificações extrajudiciais</small></h1>
- <span id="gps">GPS desligado</span>
+ <span id="gps">GPS off</span>
 </header>
 
 <main>
@@ -154,6 +161,18 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
  <!-- NOVA -->
  <section id="v-nova">
   <h2 id="ftitle">Lançar notificação</h2>
+  <div class="card" id="ocrBox" style="background:var(--acc2);border-color:#c9cdf7">
+   <div class="t">Preencher a partir do documento</div>
+   <p class="note" style="margin:4px 0 10px">Fotografe a certidão do protocolo e a página do endereçamento (uma de cada vez) ou carregue o PDF. A leitura é feita no próprio aparelho; confira os campos destacados.</p>
+   <div class="row">
+    <label class="btn p" style="color:#fff;font-size:16px">Fotografar página<input id="o_cam" type="file" accept="image/*" capture="environment" hidden></label>
+    <label class="btn" style="color:var(--ink);font-size:16px">Fotos da galeria<input id="o_gal" type="file" accept="image/*" multiple hidden></label>
+    <label class="btn" style="color:var(--ink);font-size:16px">Carregar PDF<input id="o_pdf" type="file" accept="application/pdf,.pdf" hidden></label>
+    <button class="btn s" type="button" id="o_clr" style="display:none">Limpar leitura</button>
+   </div>
+   <div id="o_st" class="note" style="margin-top:8px" role="status"></div>
+   <div id="o_res"></div>
+  </div>
   <form id="fNova" class="card" autocomplete="off">
    <div class="g">
     <label>Protocolo (prenotação) nº *<input id="f_prot" required inputmode="numeric"></label>
@@ -202,7 +221,6 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
     <label class="full">Endereço<input id="c_endereco"></label>
     <label>Telefone<input id="c_tel"></label>
     <label>Oficial<input id="c_oficial"></label>
-    <label>Escrevente que cumpre as diligências<input id="c_escrevente" placeholder="Nome do funcionário"></label>
    </div>
    <h3>Regras das diligências</h3>
    <div class="g">
@@ -221,6 +239,13 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
    <div class="row" style="margin-top:8px"><button class="btn s" type="button" id="bBaseGps">Usar minha posição atual</button></div>
    <div class="row" style="margin-top:14px"><button class="btn p" type="submit">Salvar configurações</button></div>
   </form>
+  <div class="card">
+   <h3 style="margin-top:0">Funcionários</h3>
+   <p class="note">Cada funcionário entra com o próprio PIN. Lançamentos, diligências, digitalizações e certidões ficam registrados com nome, cargo, data, hora e local de quem praticou o ato.</p>
+   <div id="usrList"></div>
+   <form id="usrNovo" class="g" autocomplete="off" style="margin-top:10px"><h3 class="full" style="margin:6px 0 0">Cadastrar funcionário</h3><div class="full g" id="usrNovoF"></div><button class="btn p full" type="submit">Cadastrar funcionário</button></form>
+   <div class="row" style="margin-top:12px"><button class="btn" id="bLogAud">Ver registro geral do sistema</button><button class="btn" id="bSair">Sair (trocar de funcionário)</button></div>
+  </div>
   <div class="card">
    <h3 style="margin-top:0">Dados e cópia de segurança</h3>
    <p class="note">Os dados ficam guardados neste aparelho. Faça backup com frequência e use-o para passar o lote do dia entre o computador do cartório e o celular.</p>
@@ -241,6 +266,7 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
  <button data-v="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
 </nav>
 
+<div id="login"><div class="lwrap"><img src="https://oritdpjnovohorizonte.com.br/wp-content/uploads/2025/11/cropped-nova-logo_Novo-Horizonte-SP-scaled-2.png" alt="Registro de Imóveis · Novo Horizonte" onerror="this.style.display='none'"><p id="lgOf" style="color:#fff;text-align:center;margin:-6px 0 16px;font:600 14px Arial,sans-serif"></p><div class="sheet" id="loginBox"></div></div></div>
 <div id="ov"><div class="sheet" id="ovc"></div></div>
 <div id="ask"><div class="sheet" style="max-width:440px"><p id="askTxt" style="font-weight:600"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="askNo">Cancelar</button><button class="btn p" id="askYes">Confirmar</button></div></div></div>
 <div id="cert"><div class="wrap"><div class="bar"><button class="btn p" id="cPrint">Imprimir / salvar PDF</button><button class="btn" id="cCopy">Copiar texto</button><button class="btn" id="cClose">Fechar</button></div><div class="a4" id="certDoc"></div></div></div>
@@ -256,7 +282,7 @@ const CIDADES={'Novo Horizonte':[-21.4677,-49.2208],'Itajobi':[-21.3176,-49.0545
 const MOT_NEG=['Ninguém atendeu / imóvel fechado','Destinatário ausente (informado por terceiro)','Destinatário mudou-se','Destinatário desconhecido no endereço','Endereço não localizado / inexistente','Imóvel desocupado','Destinatário falecido (informado por terceiro)','Outro'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const DOW=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
-const DEF_CFG={serventia:'Oficial de Registro de Imóveis, Títulos e Documentos e Civil de Pessoa Jurídica',subt:'Novo Horizonte, Estado de São Paulo · CNS 120.683',endereco:'Rua Octaviano Marcondes, 390, Centro, Novo Horizonte/SP',tel:'(17) 3543-2488',oficial:'',escrevente:'',baseLat:-21.4677,baseLng:-49.2208,intervalo:3,raio:80,prazo1:15,prazoFinal:30,minTent:3};
+const DEF_CFG={serventia:'Oficial de Registro de Imóveis, Títulos e Documentos e Civil das Pessoas Jurídicas da Comarca de Novo Horizonte',subt:'Novo Horizonte, Estado de São Paulo · CNS 120.683',endereco:'Rua Octaviano Marcondes, 390, Centro, Novo Horizonte/SP, CEP 14.960-024',tel:'(17) 3543-2488',oficial:'Henrique Quirino Rabelo',baseLat:-21.4677,baseLng:-49.2208,intervalo:3,raio:80,prazo1:15,prazoFinal:30,minTent:3};
 const KEY='rtd-diligencias-v1';
 
 /* ---------- utilidades ---------- */
@@ -280,13 +306,63 @@ function ask(msg){return new Promise(res=>{$('#askTxt').textContent=msg;$('#ask'
 
 /* ---------- dados ---------- */
 let db;
-function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}d=d||{};d.cfg={...DEF_CFG,...(d.cfg||{})};d.notas=d.notas||[];d.rota=d.rota||null;return d}
+function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}d=d||{};d.cfg={...DEF_CFG,...(d.cfg||{})};if(!d.cfg.v2){for(const k of['serventia','endereco','oficial'])d.cfg[k]=DEF_CFG[k];d.cfg.v2=1}delete d.cfg.escrevente;d.notas=d.notas||[];d.usuarios=d.usuarios||[];d.auditoria=d.auditoria||[];d.rota=d.rota||null;return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Sem espaço no aparelho: baixe um backup e apague notificações antigas.',6000)}}
 db=load();
 const IDB={_d:null,open(){return this._d||(this._d=new Promise((res,rej)=>{const r=indexedDB.open('rtd-scans',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
  async tx(mode,fn){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('s',mode);const q=fn(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})},
  put(k,v){return this.tx('readwrite',o=>o.put(v,k))},get(k){return this.tx('readonly',o=>o.get(k))},del(k){return this.tx('readwrite',o=>o.delete(k))}};
 const byId=id=>db.notas.find(n=>n.id===id);
+function sha256(str){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const b=new TextEncoder().encode(str),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=0x80;const dv=new DataView(m.buffer);dv.setUint32(n-4,l*8>>>0);dv.setUint32(n-8,Math.floor(l/0x20000000));
+ let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const w=new Uint32Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+ for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0}
+  let[a,bb,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&c)^(bb&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=bb;bb=a;a=(t1+t2)>>>0}
+  H=H.map((x,i)=>(x+[a,bb,c,d,e,f,g,h][i])>>>0)}
+ return H.map(x=>x.toString(16).padStart(8,'0')).join('')}
+/* ---------- funcionários e log ---------- */
+const SKEY='rtd-sessao';let user=null;
+const CARGOS=['Oficial','Oficial substituto(a)','Escrevente autorizado(a)','Auxiliar'];
+const isGestor=u=>u&&(u.gestor||/^Oficial/.test(u.cargo));
+function sessao(){try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.ate>Date.now()){const u=db.usuarios.find(x=>x.id===s.uid&&x.ativo!==false);if(u)return u}}catch(e){}return null}
+function entrarComo(u){user=u;try{localStorage.setItem(SKEY,JSON.stringify({uid:u.id,ate:Date.now()+12*3600e3}))}catch(e){}auditar('Entrada no sistema','');$('#login').classList.remove('on');render()}
+function sair(){auditar('Saída do sistema','');user=null;try{localStorage.removeItem(SKEY)}catch(e){}telaLogin()}
+const pinHash=(u,pin)=>sha256(u.salt+'|'+pin);
+function logEntry(prev,acao,det,extra){const u=user||{};const e={em:new Date().toISOString(),uid:u.id||'',nome:u.nome||'(sem usuário)',cargo:u.cargo||'',acao,det:det||'',...(extra||{})};e.h=sha256(prev+JSON.stringify(e)).slice(0,24);return e}
+function logar(n,acao,det,extra){n.log=n.log||[];const prev=n.log.length?n.log[n.log.length-1].h:'';n.log.push(logEntry(prev,acao,det,extra))}
+function auditar(acao,det){const a=db.auditoria;const prev=a.length?a[a.length-1].h:'';a.push(logEntry(prev,acao,det));if(a.length>2000)a.splice(0,a.length-2000);save()}
+function logIntegro(arr){let prev='';for(const e of arr||[]){const{h,...r}=e;if(sha256(prev+JSON.stringify(r)).slice(0,24)!==h)return false;prev=h}return true}
+function telaLogin(){
+ $('#lgOf').textContent=db.cfg.serventia+' · Oficial: '+(db.cfg.oficial||'');const L=$('#login'),ativos=db.usuarios.filter(u=>u.ativo!==false);L.classList.add('on');
+ if(!ativos.length){
+  $('#loginBox').innerHTML='<h2>Primeiro acesso</h2><p class="note">Cadastre o primeiro funcionário. Ele será o gestor e poderá cadastrar os demais. Cada ato praticado fica registrado em nome de quem estiver conectado.</p><form id="fUsr0" class="g" autocomplete="off">'+formUsr()+'<button class="btn p full" type="submit">Cadastrar e entrar</button></form>';
+  $('#fUsr0').onsubmit=e=>{e.preventDefault();const u=lerFormUsr('#fUsr0',true);if(!u)return;u.gestor=true;db.usuarios.push(u);save();user=u;auditar('Cadastro de funcionário',u.nome+' · '+u.cargo+' (gestor)');entrarComo(u)};return}
+ $('#loginBox').innerHTML='<h2>Entrar</h2><p class="note">Identifique-se para registrar as diligências em seu nome.</p><form id="fLog" class="g" autocomplete="off"><label class="full">Funcionário<select id="lg_u">'+ativos.map(u=>'<option value="'+u.id+'">'+esc(u.nome)+' · '+esc(u.cargo)+'</option>').join('')+'</select></label><label class="full">PIN<input id="lg_p" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></label><button class="btn p full" type="submit">Entrar</button></form>';
+ $('#fLog').onsubmit=e=>{e.preventDefault();const u=db.usuarios.find(x=>x.id===$('#lg_u').value);if(!u)return;if(pinHash(u,$('#lg_p').value)!==u.pin){$('#lg_p').value='';toast('PIN incorreto.');auditar('Tentativa de acesso com PIN incorreto',u.nome);return}entrarComo(u)};
+ setTimeout(()=>{const p=$('#lg_p');p&&p.focus()},100);
+}
+function formUsr(pref){return '<label class="full">Nome completo<input data-k="nome" required></label><label>CPF<input data-k="cpf" inputmode="numeric" required></label><label>Cargo<select data-k="cargo">'+CARGOS.map(c=>'<option'+(c===(pref||'Escrevente autorizado(a)')?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label>PIN (4 a 8 números)<input data-k="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" required></label><label>Repita o PIN<input data-k="pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" required></label>'}
+function lerFormUsr(sel){const v={};document.querySelectorAll(sel+' [data-k]').forEach(el=>v[el.dataset.k]=el.value.trim());
+ if(v.nome.split(' ').length<2){toast('Informe o nome completo.');return null}
+ const cpf=v.cpf.replace(/\D/g,'');if(cpf.length!==11){toast('CPF deve ter 11 números.');return null}
+ if(!/^\d{4,8}$/.test(v.pin)){toast('O PIN deve ter de 4 a 8 números.');return null}if(v.pin!==v.pin2){toast('Os PINs não conferem.');return null}
+ if(db.usuarios.some(u=>u.cpf===cpf)){toast('Já existe funcionário com este CPF.');return null}
+ const u={id:'u_'+uid(),nome:v.nome,cpf,cargo:v.cargo,salt:uid()+uid(),criado:new Date().toISOString(),ativo:true};u.pin=pinHash(u,v.pin);return u}
+const cpfFmt=c=>c&&c.length===11?c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):c||'';
+function renderUsuarios(){
+ const el=$('#usrList');if(!el)return;const g=isGestor(user);
+ el.innerHTML=db.usuarios.map(u=>'<div class="card" style="margin:6px 0;padding:10px 12px"><div class="row" style="justify-content:space-between"><span><b>'+esc(u.nome)+'</b> <span class="m">· '+esc(u.cargo)+(u.gestor?' · gestor':'')+'</span></span><span class="pill '+(u.ativo===false?'bad':'ok')+'">'+(u.ativo===false?'inativo':'ativo')+'</span></div><div class="m">CPF '+esc(cpfFmt(u.cpf))+' · cadastrado em '+br(dIso(u.criado))+'</div>'+
+  '<div class="acts">'+(user&&u.id===user.id?'<button class="btn s" data-u="pin" data-id="'+u.id+'">Trocar meu PIN</button>':'')+(g&&u.id!==user.id?'<button class="btn s" data-u="tog" data-id="'+u.id+'">'+(u.ativo===false?'Reativar':'Desativar')+'</button><button class="btn s" data-u="reset" data-id="'+u.id+'">Redefinir PIN</button>':'')+'</div></div>').join('');
+ $('#usrNovo').style.display=g?'':'none';
+ el.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{const u=db.usuarios.find(x=>x.id===b.dataset.id);if(!u)return;
+  if(b.dataset.u==='tog'){if(!(await ask((u.ativo===false?'Reativar ':'Desativar ')+u.nome+'?')))return;u.ativo=u.ativo===false;auditar(u.ativo?'Funcionário reativado':'Funcionário desativado',u.nome);save();renderUsuarios()}
+  if(b.dataset.u==='pin'||b.dataset.u==='reset'){pinDialog(u,b.dataset.u==='reset')}
+ });
+}
+function pinDialog(u,reset){$('#ovc').innerHTML='<div class="hd"><h2 style="margin:0">'+(reset?'Redefinir PIN de ':'Trocar PIN · ')+esc(u.nome.split(' ')[0])+'</h2><button class="x" id="xClose" aria-label="Fechar">×</button></div><form id="fPin" class="g" autocomplete="off">'+(reset?'':'<label class="full">PIN atual<input id="pp_a" type="password" inputmode="numeric" maxlength="8"></label>')+'<label>Novo PIN<input id="pp_n" type="password" inputmode="numeric" maxlength="8"></label><label>Repita<input id="pp_r" type="password" inputmode="numeric" maxlength="8"></label><button class="btn p full" type="submit">Salvar PIN</button></form>';
+ $('#ov').classList.add('on');$('#xClose').onclick=fechar;
+ $('#fPin').onsubmit=e=>{e.preventDefault();if(!reset&&pinHash(u,$('#pp_a').value)!==u.pin)return toast('PIN atual incorreto.');const n=$('#pp_n').value;if(!/^\d{4,8}$/.test(n))return toast('O PIN deve ter de 4 a 8 números.');if(n!==$('#pp_r').value)return toast('Os PINs não conferem.');u.salt=uid()+uid();u.pin=pinHash(u,n);auditar(reset?'PIN redefinido pelo gestor':'PIN alterado',u.nome);save();toast('PIN atualizado.');fechar()}}
+
 
 /* ---------- regras ---------- */
 function negs(n){return n.tentativas.filter(t=>t.resultado==='negativa').length}
@@ -327,7 +403,7 @@ function initMap(){
  map=L.map('map').setView(CIDADES['Novo Horizonte'],13);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
  lay=L.layerGroup().addTo(map);
- map.on('click',e=>{if(!pick)return;const n=byId(pick);pick=null;if(!n)return;n.lat=e.latlng.lat;n.lng=e.latlng.lng;n.geo='manual';save();toast('Local definido no mapa.');render()});
+ map.on('click',e=>{if(!pick)return;const n=byId(pick);pick=null;if(!n)return;n.lat=e.latlng.lat;n.lng=e.latlng.lng;n.geo='manual';logar(n,'Local marcado manualmente no mapa',n.lat.toFixed(6)+', '+n.lng.toFixed(6));save();toast('Local definido no mapa.');render()});
 }
 const ico=(txt,cls)=>L.divIcon({className:'',html:'<div class="mk '+(cls||'')+'">'+esc(txt)+'</div>',iconSize:[30,30],iconAnchor:[15,15]});
 function desenharMapa(){
@@ -336,7 +412,7 @@ function desenharMapa(){
  const base=[+db.cfg.baseLat,+db.cfg.baseLng];
  L.marker(base,{icon:ico('C','base'),title:'Cartório / partida'}).addTo(lay);pts.push(base);
  st.forEach(n=>{if(n.lat==null)return;const i=r?r.ordem.indexOf(n.id):-1;const m=L.marker([n.lat,n.lng],{icon:ico(i>=0?i+1:'•',i>=0?'':'g')}).addTo(lay);m.bindPopup('<b>'+esc(n.protocolo)+'</b> · '+esc(n.nome)+'<br>'+esc(endTxt(n)));m.on('click',()=>abrir(n.id));pts.push([n.lat,n.lng])});
- if(r&&r.geo)L.polyline(r.geo,{color:'#1d2bd8',weight:5,opacity:.8}).addTo(lay);
+ if(r&&r.geo)L.polyline(r.geo,{color:'#008bd2',weight:5,opacity:.8}).addTo(lay);
  if(me)pts.push([me.lat,me.lng]);
  if(pts.length>1)map.fitBounds(pts,{padding:[30,30],maxZoom:16});
 }
@@ -380,7 +456,7 @@ async function otimizar(){
 
 /* ---------- GPS / chegada ---------- */
 let me=null,watch=null;const avisados=new Set();
-function gpsTxt(){$('#gps').textContent=watch!=null?(me?'GPS ±'+Math.round(me.acc)+' m':'Buscando GPS...'):'GPS desligado'}
+function gpsTxt(){$('#gps').textContent=watch!=null?(me?'GPS ±'+Math.round(me.acc)+' m':'Buscando GPS...'):'GPS off'}
 function monitor(){
  if(!navigator.geolocation)return toast('Este aparelho não oferece localização.');
  if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;$('#bMon').textContent='Monitorar chegada';$('#bMon').classList.remove('ok');gpsTxt();return}
@@ -399,8 +475,8 @@ const waze=n=>n.lat!=null?'https://waze.com/ul?ll='+n.lat+','+n.lng+'&navigate=y
 
 /* ---------- render ---------- */
 function render(){
- $('#raioTxt').textContent=db.cfg.raio;$('#hsub').textContent=db.cfg.escrevente?'Escrevente: '+db.cfg.escrevente:'Notificações extrajudiciais';
- if(view==='rota')renderRota();if(view==='lista')renderLista();if(view==='config')fillCfg();
+ $('#raioTxt').textContent=db.cfg.raio;$('#hsub').textContent=user?(w=>w.length>1?w[0]+' '+w[w.length-1]:w[0])(user.nome.split(' '))+' · '+user.cargo:'Oficial: '+(db.cfg.oficial||'—');
+ if(view==='rota')renderRota();if(view==='lista')renderLista();if(view==='config'){fillCfg();renderUsuarios()}
 }
 function renderRota(){
  const H=hoje();$('#rtitle').textContent='Rota de hoje · '+br(H);
@@ -438,7 +514,7 @@ function bindActs(el){el.querySelectorAll('[data-a]').forEach(b=>b.onclick=async
  if(a==='neg')emitirNegativa(n);
  if(a==='edit'){editId=id;fillForm(n);show('nova')}
  if(a==='pick'){pick=id;show('rota');toast('Toque no mapa no local exato do endereço.',6000)}
- if(a==='del'){if(await ask('Excluir a notificação do protocolo '+n.protocolo+'? Esta ação não pode ser desfeita.')){(n.scans||[]).forEach(x=>IDB.del(x.id).catch(()=>{}));db.notas=db.notas.filter(x=>x.id!==id);save();render()}}
+if(a==='del'){if(!isGestor(user))return toast('Somente o Oficial ou o gestor pode excluir notificações.');if(await ask('Excluir a notificação do protocolo '+n.protocolo+'? Esta ação não pode ser desfeita.')){(n.scans||[]).forEach(x=>IDB.del(x.id).catch(()=>{}));db.notas=db.notas.filter(x=>x.id!==id);auditar('Exclusão de notificação','Protocolo '+n.protocolo+' · '+n.nome+' · '+n.tentativas.length+' tentativa(s)');save();render()}}
 })}
 
 /* ---------- formulário ---------- */
@@ -448,7 +524,7 @@ $('#f_p1').innerHTML=PORD.map(p=>'<option value="'+p+'">'+PER[p].n+' ('+PER[p].i
 $('#f_tipo').onchange=()=>{$('#l_rep').style.display=$('#f_tipo').value==='PJ'?'':'none'};
 function prazoTxt(){const a=$('#f_apres').value;if(!a){$('#f_prazo').textContent='';return}const lim=addD(a,+db.cfg.prazo1);const d1=$('#f_d1').value;$('#f_prazo').innerHTML='Prazo da 1ª diligência: até <b>'+br(lim)+'</b>. Resultado só pode ser certificado a partir de <b>'+br(addD(a,+db.cfg.prazoFinal))+'</b> (30 dias), salvo entrega positiva.'+(d1&&d1>lim?' <span class="pill bad">data agendada passa do prazo</span>':'')}
 ['f_apres','f_d1'].forEach(i=>$('#'+i).addEventListener('change',prazoTxt));
-function resetForm(){$('#fNova').reset();editId=null;$('#ftitle').textContent='Lançar notificação';$('#bCancelEd').style.display='none';$('#bSalvar').textContent='Salvar e localizar no mapa';const H=hoje();$('#f_apres').value=H;let d=H;if(pd(d).getDay()===0)d=addD(d,1);$('#f_d1').value=d;$('#f_p1').value=perDe(new Date().getHours());$('#l_rep').style.display='none';prazoTxt()}
+function resetForm(){$('#fNova').reset();if(typeof limparOCR==='function')limparOCR();editId=null;$('#ftitle').textContent='Lançar notificação';$('#bCancelEd').style.display='none';$('#bSalvar').textContent='Salvar e localizar no mapa';const H=hoje();$('#f_apres').value=H;let d=H;if(pd(d).getDay()===0)d=addD(d,1);$('#f_d1').value=d;$('#f_p1').value=perDe(new Date().getHours());$('#l_rep').style.display='none';prazoTxt()}
 const FM={f_prot:'protocolo',f_apres:'apresentacao',f_reg:'registro',f_req:'requerente',f_nome:'nome',f_tipo:'tipo',f_doc:'doc',f_rep:'representante',f_tel:'tel',f_end:'endereco',f_comp:'complemento',f_bai:'bairro',f_cid:'cidade',f_cep:'cep',f_obs:'obs'};
 function fillForm(n){for(const[k,v]of Object.entries(FM))$('#'+k).value=n[v]||'';$('#f_d1').value=n.proxima?n.proxima.data:'';$('#f_p1').value=n.proxima?n.proxima.periodo:'manha';$('#ftitle').textContent='Editar protocolo '+n.protocolo;$('#bCancelEd').style.display='';$('#bSalvar').textContent='Salvar alterações';$('#l_rep').style.display=n.tipo==='PJ'?'':'none';prazoTxt()}
 $('#bCancelEd').onclick=()=>{editId=null;show('lista')};
@@ -457,10 +533,11 @@ $('#fNova').onsubmit=async e=>{
  const data={};for(const[k,v]of Object.entries(FM))data[v]=$('#'+k).value.trim();
  if(db.notas.some(n=>n.protocolo===data.protocolo&&n.id!==editId&&n.nome.toLowerCase()===data.nome.toLowerCase()))return toast('Já existe este protocolo para este destinatário.');
  let n=editId?byId(editId):null;const mudouEnd=!n||n.endereco!==data.endereco||n.cidade!==data.cidade||n.bairro!==data.bairro;
- if(n)Object.assign(n,data);else{n={id:uid(),...data,status:'pendente',tentativas:[],criado:new Date().toISOString(),lat:null,lng:null};db.notas.push(n)}
+ const lidos=ocrTxt.length>0;
+ if(n){const mud=Object.keys(data).filter(k=>(n[k]||'')!==data[k]).map(k=>k+': "'+(n[k]||'')+'" → "'+data[k]+'"');Object.assign(n,data);logar(n,'Edição dos dados',mud.join('; ')||'sem alterações'+(lidos?' (com leitura de documento)':''))}else{n={id:uid(),...data,status:'pendente',tentativas:[],criado:new Date().toISOString(),criadoPor:user&&user.nome,lat:null,lng:null};db.notas.push(n);logar(n,'Lançamento da notificação','Protocolo '+data.protocolo+' · '+data.nome+(lidos?' · dados lidos de foto/PDF e conferidos':''))}
  if(n.status==='pendente')n.proxima={data:$('#f_d1').value||hoje(),periodo:$('#f_p1').value};
  save();
- if(mudouEnd){$('#bSalvar').disabled=true;$('#bSalvar').textContent='Localizando endereço...';const ok=await geocode(n);$('#bSalvar').disabled=false;save();toast(ok?'Notificação salva e localizada no mapa.':'Salva, mas o endereço não foi encontrado. Use "Marcar no mapa".',5000)}else toast('Alterações salvas.');
+ if(mudouEnd){$('#bSalvar').disabled=true;$('#bSalvar').textContent='Localizando endereço...';const ok=await geocode(n);logar(n,ok?'Endereço localizado automaticamente':'Endereço não localizado automaticamente',ok?n.lat.toFixed(6)+', '+n.lng.toFixed(6):'');$('#bSalvar').disabled=false;save();toast(ok?'Notificação salva e localizada no mapa.':'Salva, mas o endereço não foi encontrado. Use "Marcar no mapa".',5000)}else toast('Alterações salvas.');
  editId=null;resetForm();show(ok2(n)?'rota':'lista');
 };
 const ok2=n=>n.status==='pendente'&&n.proxima&&n.proxima.data<=hoje();
@@ -470,6 +547,98 @@ async function geocode(n){
  for(const qy of tries){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=br&q='+encodeURIComponent(qy),{headers:{'Accept-Language':'pt-BR'}});const j=await r.json();const hit=j.find(h=>!c||dist({lat:+h.lat,lng:+h.lon},{lat:c[0],lng:c[1]})<15000);if(hit){n.lat=+hit.lat;n.lng=+hit.lon;n.geo='auto';return true}}catch(e){}}
  n.lat=null;n.lng=null;return false;
 }
+
+/* ---------- leitura do documento (OCR / PDF) ---------- */
+function extrairDados(raw){
+ const CIDS=['Novo Horizonte','Itajobi','Marapoama'];
+ const semAc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const PART=new Set(['de','da','do','das','dos','e','d']);
+ const titulo=s=>s.replace(/^[^\p{L}\d]+|[^\p{L}\d.)]+$/gu,'').toLowerCase().replace(/\s+/g,' ').trim().split(' ').map((w,i)=>PART.has(w)&&i?w:w.replace(/^(\p{L})/u,c=>c.toUpperCase())).join(' ').replace(/\bN[º°o]\b/gi,'nº').replace(/\b(Ltda|Me|Epp|Sa|S\/a)\b\.?/g,m=>m.toUpperCase());
+ let t=raw.replace(/\r/g,'').replace(/[ \t]+/g,' ').replace(/(\p{L})-\s*\n\s*(\p{L})/gu,'$1$2');
+ const flat=t.replace(/\s*\n\s*/g,' ');
+ const out={};
+ let m;
+ if(m=flat.match(/protocolad[oa]\s+sob\s+(?:o\s+)?n[úu]mero\s*([\d.]+)\s*em\s*(\d{2})\/(\d{2})\/(\d{4})/i)){out.protocolo=m[1].replace(/\./g,'');out.apresentacao=m[4]+'-'+m[3]+'-'+m[2]}
+ if(!out.protocolo&&(m=flat.match(/protocolo\s*n?[º°o.]*\s*:?\s*(\d{1,3}(?:\.\d{3})+|\d{3,8})/i)))out.protocolo=m[1].replace(/\./g,'');
+ if(!out.apresentacao&&(m=flat.match(/protocolo[^\n]{0,40}?\bde\s+(\d{2})\/(\d{2})\/(\d{4})/i)))out.apresentacao=m[3]+'-'+m[2]+'-'+m[1];
+ if(m=flat.match(/registrad[oa]\s+(?:eletronicamente\s+)?(?:[^.]{0,80}?)sob\s+(?:o\s+)?n[º°o.]*\s*:?\s*(\d{1,3}(?:\.\d{3})+|\d{2,8})/i))out.registro=m[1].replace(/\./g,'');
+ {const ls=t.split('\n').filter(l=>l.trim());const i=ls.findIndex(l=>/^\s*Apresentante\b/i.test(l));if(i>=0){const cand=[ls[i].replace(/^\s*Apresentante\s*:?/i,''),...ls.slice(i+1,i+4)].map(l=>/\d|https?:|@/.test(l)?'':l.replace(/[^\p{L}\s.'-]+/gu,' ').replace(/\s+/g,' ').trim());const ok=l=>/^[\p{L}.' -]{5,70}$/u.test(l)&&l.split(' ').length>=2&&!/natureza|documento|conferir|leitura|notifica|selo|digital|qr\b|para\b/i.test(l);const pv=i>0&&!/\d|https?:|@/.test(ls[i-1])?ls[i-1].replace(/[^\p{L}\s.'-]+/gu,' ').replace(/\s+/g,' ').trim():'';const up=l=>ok(l)&&l===l.toUpperCase();let v=cand.find(up)||(up(pv)?pv:'')||cand.find(ok)||(ok(pv)?pv:'');if(v)out.requerente=titulo(v)}}
+ // linha de endereçamento: "À SRA. NOME – ENDEREÇO"
+ const lines=t.split('\n').map(s=>s.trim()).filter(Boolean);
+ for(let i=0;i<lines.length;i++){
+  const L0=lines[i];
+  const mm=L0.match(/^(?:À|A|AO|Á)\s+(?:(?:ILM[OA]\.?|EXM[OA]\.?)\s+)?(?:(?:SRA?|SENHORA?|SR)\.?\s+)?(.+?)\s+[–—-]\s+(.+)$/i);
+  if(!mm)continue;
+  let end=mm[2];let j=i+1;
+  while(j<lines.length&&j<i+3&&!/PAULO|\bSP\b/i.test(end)){end+=' '+lines[j];j++}
+  out.nome=titulo(mm[1]);out._end=end;break;
+ }
+ // corpo: NOTIFICAR EXTRAJUDICIALMENTE NOME, inscrito no CPF/CNPJ sob o nº X, residente ... na ENDEREÇO
+ if(m=flat.match(/NOTIFICAR\s+EXTRAJUDICIALMENTE\s+(?:a\s+|o\s+)?(.+?),\s*(?:pessoa\s+jur[ií]dica[^,]*,\s*)?(?:brasileir[oa][^,]*,\s*)?(?:[^,]{0,60},\s*){0,4}?inscrit[oa]\s+no\s+(CPF|CNPJ)(?:\/MF)?\s+sob\s+o\s+n[º°o.]*\s*([\d./-]{11,20})/i)){
+  if(!out.nome)out.nome=titulo(m[1]);out.doc=m[3].replace(/[.\-\/]$/,'');
+ }
+ if(!out.doc&&out.nome){const ix=semAc(flat).toUpperCase().indexOf(semAc(out.nome).toUpperCase());if(ix>=0){const tr=flat.slice(ix,ix+300);const d=tr.match(/(\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})/);if(d)out.doc=d[1]}}
+ if(!out._end&&(m=flat.match(/NOTIFICAR\s+EXTRAJUDICIALMENTE[\s\S]{0,400}?(?:residente|domiciliad[oa]|estabelecid[oa]|com\s+sede)[^,]*?\s+n[ao]\s+(.+?)(?:,\s*CEP|,\s*para\b|\s+para\s+)/i)))out._end=m[1];
+ if(out._end){
+  let e=out._end.replace(/[,.\s]*(ESTADO\s+DE\s+S[ÃA]O\s+PAULO|\/\s*SP|-\s*SP|\bSP)\b.*$/i,'');
+  const cm=e.match(/CEP\s*:?\s*([\d.\-]{8,10})/i);if(cm){out.cep=cm[1];e=e.replace(cm[0],'')}
+  for(const c of CIDS){const re=new RegExp('[,\\s]*'+semAc(c).replace(/ /g,'\\s+')+'\\s*[,.]?\\s*$','i');const se=semAc(e);const mc=se.match(re);if(mc){out.cidade=c;e=e.slice(0,mc.index);break}}
+  if(!out.cidade)for(const c of CIDS)if(semAc(e).toUpperCase().includes(semAc(c).toUpperCase()))out.cidade=c;
+  const parts=e.split(',').map(s=>s.trim()).filter(Boolean);
+  let k=parts.findIndex(p=>/^(n[º°o.]*\s*)?\d+[A-Z]?$|^s\/?n/i.test(p));
+  if(k<0){k=parts.findIndex(p=>/\d/.test(p))}
+  if(k<0)k=0;
+  out.endereco=titulo(parts.slice(0,k+1).join(', ')).replace(/,\s*nº\s*/i,', ').replace(/,\s*N\.?\s*/,', ');
+  const rest=parts.slice(k+1);
+  if(rest.length>=2){out.complemento=titulo(rest.slice(0,-1).join(', '));out.bairro=titulo(rest[rest.length-1])}else if(rest.length===1){if(/frente|fundos|apto|apartamento|casa|bloco|sala|lote|quadra/i.test(rest[0]))out.complemento=titulo(rest[0]);else out.bairro=titulo(rest[0])}
+  delete out._end;
+ }
+ if(out.doc)out.tipo=out.doc.replace(/\D/g,'').length===14?'PJ':'PF';
+ return out;
+}
+
+const TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',PDFW='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const loadJS=src=>new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=()=>rej(new Error('sem internet'));document.head.appendChild(el)});
+let ocrW=null,ocrLbl='',ocrTxt=[],ocrBusy=false;
+const ost=m=>{$('#o_st').textContent=m};
+async function ocr(img,lbl){
+ ocrLbl=lbl;await loadJS(TESS);
+ if(!ocrW){ost('Preparando a leitura (na 1ª vez baixa cerca de 5 MB)...');ocrW=await Tesseract.createWorker('por',1,{logger:m=>{if(m.status==='recognizing text')ost(ocrLbl+': '+Math.round(m.progress*100)+'%')}})}
+ const r=await ocrW.recognize(img);return r.data.text;
+}
+function prepImg(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const s=Math.min(1,2400/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.25)';x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c)};img.onerror=()=>res(null);img.src=URL.createObjectURL(file)})}
+async function lerPDF(file){
+ await loadJS(PDFJS);if(!lerPDF.w){try{const r=await fetch(PDFW);lerPDF.w=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))}catch(e){lerPDF.w=PDFW}}pdfjsLib.GlobalWorkerOptions.workerSrc=lerPDF.w;
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const n=Math.min(pdf.numPages,8);let out='';
+ for(let i=1;i<=n;i++){ost('Lendo página '+i+' de '+n+'...');const pg=await pdf.getPage(i);const tc=await pg.getTextContent();let tx='',last=null;for(const it of tc.items){if(!('str' in it))continue;const x=it.transform[4],y=it.transform[5],h=Math.abs(it.transform[3])||10;if(last){if(Math.abs(y-last.y)>h*.5)tx+='\n';else if(x-last.end>h*.25)tx+=' '}tx+=it.str;last={y,end:x+(it.width||0)};if(it.hasEOL){tx+='\n';last=null}}
+  if(tx.replace(/\s/g,'').length<80){const vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;tx=await ocr(c,'Página '+i+' de '+n)}
+  out+=tx+'\n'}
+ return out;
+}
+const OMAP={protocolo:'f_prot',apresentacao:'f_apres',registro:'f_reg',requerente:'f_req',nome:'f_nome',tipo:'f_tipo',doc:'f_doc',endereco:'f_end',complemento:'f_comp',bairro:'f_bai',cidade:'f_cid',cep:'f_cep'};
+const ONOME={protocolo:'protocolo',apresentacao:'data do protocolo',registro:'registro',requerente:'apresentante',nome:'destinatário',doc:'CPF/CNPJ',endereco:'rua e número',bairro:'bairro',cidade:'cidade'};
+function aplicarOCR(){
+ const d=extrairDados(ocrTxt.join('\n'));const ach=[],falta=[];
+ for(const[k,id]of Object.entries(OMAP)){if(d[k]==null||d[k]==='')continue;const el=$('#'+id);el.value=d[k];el.classList.add('auto');if(ONOME[k])ach.push(ONOME[k])}
+ for(const k of Object.keys(ONOME))if(!d[k])falta.push(ONOME[k]);
+ $('#l_rep').style.display=$('#f_tipo').value==='PJ'?'':'none';prazoTxt();
+ $('#o_res').innerHTML=(ach.length?'<p class="m" style="margin:6px 0 0"><b>Preenchido:</b> '+esc(ach.join(', '))+'.</p>':'<p class="m" style="margin:6px 0 0">Não reconheci os campos. Tente uma foto mais nítida, de frente e com boa luz.</p>')+(falta.length&&ach.length?'<p class="m" style="margin:2px 0 0"><b>Faltou:</b> '+esc(falta.join(', '))+(ocrTxt.length<2?'. Fotografe também a outra página.':'.')+'</p>':'')+'<details><summary class="m">Ver texto lido ('+ocrTxt.length+' página(s))</summary><pre>'+esc(ocrTxt.join('\n\n---\n\n'))+'</pre></details>';
+ $('#o_clr').style.display='';
+}
+async function lerArquivos(files,pdf){
+ if(ocrBusy)return toast('Aguarde a leitura em andamento.');ocrBusy=true;
+ try{for(const f of files){if(pdf)ocrTxt.push(await lerPDF(f));else{ost('Preparando a imagem...');const c=await prepImg(f);if(!c){toast('Imagem inválida.');continue}ocrTxt.push(await ocr(c,'Lendo a página '+(ocrTxt.length+1)))}}
+  ost('');aplicarOCR();
+ }catch(e){ost('');toast('Não foi possível ler o documento'+(e&&e.message==='sem internet'?': a leitura precisa de internet na primeira vez.':'.'),6000)}
+ ocrBusy=false;
+}
+$('#o_cam').onchange=e=>{lerArquivos([...e.target.files],false);e.target.value=''};
+$('#o_gal').onchange=e=>{lerArquivos([...e.target.files],false);e.target.value=''};
+$('#o_pdf').onchange=e=>{lerArquivos([...e.target.files],true);e.target.value=''};
+function limparOCR(){ocrTxt=[];$('#o_res').innerHTML='';ost('');$('#o_clr').style.display='none';document.querySelectorAll('#fNova .auto').forEach(el=>el.classList.remove('auto'))}
+$('#o_clr').onclick=limparOCR;
+$('#fNova').addEventListener('input',e=>e.target.classList.remove('auto'));
 
 /* ---------- ficha da diligência ---------- */
 let padSig=null;
@@ -488,6 +657,7 @@ function abrir(id,chegou){
  (pode?'<div class="big"><button class="btn ok" id="bPos">Recebida<small>encerrar e gerar certidão</small></button><button class="btn bad" id="bNeg">Não notificado<small>registrar tentativa</small></button></div>':'')+
  (s.apta?'<button class="btn bad" id="bEmNeg" style="width:100%">Emitir certidão negativa</button>':'')+
  (n.status==='positiva'&&!n.certidao?'<button class="btn ok" id="bScanNew" style="width:100%;margin-top:8px">Digitalizar documento e gerar certidão</button>':'')+(n.status==='positiva'&&n.certidao?'<button class="btn" id="bScan" style="width:100%;margin-top:8px">Digitalizar documento'+((n.scans||[]).length?' ('+n.scans.length+' pág.)':'')+'</button>':'')+(n.certidao?'<button class="btn p" id="bVerCert" style="width:100%;margin-top:8px">Ver certidão '+(n.certidao.tipo==='positiva'?'positiva':'negativa')+'</button>':'')+
+ '<details style="margin-top:12px"><summary class="m">Registro de eventos ('+(n.log||[]).length+') · '+(logIntegro(n.log)?'<span class="pill ok">íntegro</span>':'<span class="pill bad">alterado</span>')+'</summary><div class="hist">'+(n.log||[]).slice().reverse().map(e=>'<div><b>'+br(dIso(e.em))+' '+hm(e.em)+'</b> · '+esc(e.nome)+(e.cargo?' <span class="m">('+esc(e.cargo)+')</span>':'')+'<br>'+esc(e.acao)+(e.det?' <span class="m">· '+esc(e.det)+'</span>':'')+'</div>').join('')+'</div></details>'+
  '<div id="fArea"></div>';
  $('#ov').classList.add('on');
  $('#xClose').onclick=fechar;
@@ -533,10 +703,11 @@ function formNeg(n){
  };
 }
 function registrar(n,t){
- t.n=n.tentativas.length+1;t.periodo=perDe(new Date(t.quando).getHours());t.escrevente=db.cfg.escrevente||'';t.registradoEm=new Date().toISOString();
+ t.n=n.tentativas.length+1;t.periodo=perDe(new Date(t.quando).getHours());t.escrevente=user?user.nome:'';t.cargo=user?user.cargo:'';t.cpfEsc=user?user.cpf:'';t.uid=user?user.id:'';t.registradoEm=new Date().toISOString();
  if(t.pos){t.lat=t.pos.lat;t.lng=t.pos.lng;t.acc=t.pos.acc}delete t.pos;
  if(t.lat!=null&&n.lat!=null)t.distEnd=Math.round(dist({lat:t.lat,lng:t.lng},n));
  n.tentativas.push(t);
+ logar(n,t.n+'ª diligência '+(t.resultado==='positiva'?'POSITIVA':'negativa'),(t.resultado==='positiva'?({destinatario:'recebida pelo destinatário',representante:'recebida por '+(t.recebedor&&t.recebedor.nome||'representante'),recusa:'destinatário recusou-se a receber/assinar'})[t.modo]:t.motivo)+(t.lat!=null?' · GPS '+t.lat.toFixed(5)+', '+t.lng.toFixed(5)+' (±'+Math.round(t.acc||0)+' m)':' · sem GPS'),{quando:t.quando});
  if(t.resultado==='positiva'){n.status='positiva';n.proxima=null;save();abrir(n.id);formScan(n,true);return}
  if(negs(n)>=+db.cfg.minTent){n.status='aguardando';n.proxima=null;n.liberacao=addD(n.apresentacao,+db.cfg.prazoFinal);save();
   if(hoje()>=n.liberacao){toast('3ª tentativa negativa. Prazo de 30 dias cumprido: certidão negativa liberada.',5000);abrir(n.id)}else{toast('3ª tentativa negativa. Certidão negativa liberada em '+br(n.liberacao)+'.',6000);abrir(n.id)}return}
@@ -545,7 +716,7 @@ function registrar(n,t){
  abrir(n.id);
 }
 async function emitirNegativa(n){if(!(await ask('Emitir a certidão negativa do protocolo '+n.protocolo+' e encerrar a notificação?')))return;n.status='negativa';emitir(n,'negativa')}
-async function emitir(n,tipo){n.certidao={tipo,emitida:new Date().toISOString(),escrevente:db.cfg.escrevente||''};n.certidao.codigo=await codigo(n);save();$('#ov').classList.remove('on');certidao(n);render()}
+async function emitir(n,tipo){n.certidao={tipo,emitida:new Date().toISOString(),escrevente:user?user.nome:'',cargo:user?user.cargo:'',cpfEsc:user?user.cpf:''};n.certidao.codigo=await codigo(n);logar(n,'Certidão '+tipo+' emitida','Código '+n.certidao.codigo);save();$('#ov').classList.remove('on');certidao(n);render()}
 async function codigo(n){const base=JSON.stringify([n.protocolo,n.registro,n.nome,n.endereco,n.tentativas.map(t=>[t.quando,t.resultado,t.motivo||'',t.recebedor&&t.recebedor.nome||'',t.lat||'',t.lng||'']),n.certidao.tipo,n.certidao.emitida]);
  try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(base));return[...new Uint8Array(h)].slice(0,10).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{4}/g).join('-')}catch(e){let h=2166136261;for(const ch of base){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16).toUpperCase()}}
 
@@ -569,8 +740,8 @@ function formScan(n,novo){
  (novo?'<button class="btn ok" id="s_ok" style="width:100%;margin-top:6px">Concluir e gerar certidão positiva</button>':'<button class="btn p" id="s_ok" style="width:100%;margin-top:6px">Concluir</button>')+'</div>';
  $('#sc').scrollIntoView({behavior:'smooth'});
  const lista=async()=>{const el=$('#s_list');if(!el)return;const its=await Promise.all(n.scans.map(async x=>[x,await IDB.get(x.id).catch(()=>null)]));el.innerHTML=its.map(([x,img],i)=>'<figure><img src="'+(img||'')+'" alt="Página '+(i+1)+'"><figcaption>'+(i+1)+'. '+esc(x.tipo)+'</figcaption><button type="button" data-id="'+x.id+'" aria-label="Remover página">×</button></figure>').join('');
-  el.querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(!(await ask('Remover esta página digitalizada?')))return;await IDB.del(b.dataset.id).catch(()=>{});n.scans=n.scans.filter(x=>x.id!==b.dataset.id);save();lista()})};
- const add=async files=>{for(const f of files){toast('Processando página...');const img=await digitalizar(f,$('#s_fx').checked);if(!img){toast('Não foi possível ler a imagem.');continue}const id='sc_'+uid();try{await IDB.put(id,img)}catch(e){toast('Sem espaço para guardar a imagem neste aparelho.',5000);continue}n.scans.push({id,tipo:$('#s_tipo').value,quando:new Date().toISOString()});save()}toast(n.scans.length+' página(s) digitalizada(s).');lista()};
+  el.querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(!(await ask('Remover esta página digitalizada?')))return;await IDB.del(b.dataset.id).catch(()=>{});const rm=n.scans.find(x=>x.id===b.dataset.id);n.scans=n.scans.filter(x=>x.id!==b.dataset.id);logar(n,'Página digitalizada removida',rm?rm.tipo:'');save();lista()})};
+ const add=async files=>{for(const f of files){toast('Processando página...');const img=await digitalizar(f,$('#s_fx').checked);if(!img){toast('Não foi possível ler a imagem.');continue}const id='sc_'+uid();try{await IDB.put(id,img)}catch(e){toast('Sem espaço para guardar a imagem neste aparelho.',5000);continue}n.scans.push({id,tipo:$('#s_tipo').value,quando:new Date().toISOString(),por:user&&user.nome});logar(n,'Documento digitalizado',$('#s_tipo').value+' · página '+n.scans.length);save()}toast(n.scans.length+' página(s) digitalizada(s).');lista()};
  $('#s_cam').onchange=e=>{add([...e.target.files]);e.target.value=''};
  $('#s_gal').onchange=e=>{add([...e.target.files]);e.target.value=''};
  $('#s_ok').onclick=async()=>{if(novo){if(!n.scans.length&&!(await ask('Nenhum documento digitalizado. Gerar a certidão assim mesmo?')))return;emitir(n,'positiva')}else{$('#ov').classList.remove('on');certidao(n)}};
@@ -584,7 +755,9 @@ function digitalizar(file,fx){return new Promise(res=>{const img=new Image();img
 function comprimir(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1000/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.6))};img.onerror=()=>res(null);img.src=URL.createObjectURL(file)})}
 
 /* ---------- certidões ---------- */
+let certAtual=null;
 async function certidao(n){
+ certAtual=n.id;
  const c=db.cfg,ct=n.certidao;if(!ct)return;
  const anexos=await Promise.all((n.scans||[]).map(async x=>[x,await IDB.get(x.id).catch(()=>null)]));
  const pos=n.tentativas.find(t=>t.resultado==='positiva');
@@ -592,7 +765,7 @@ async function certidao(n){
  const end=esc(endTxt(n).replace(' – ',', '))+', Estado de São Paulo';
  const prot='protocolado sob o nº '+esc(n.protocolo)+' em '+br(n.apresentacao)+(n.registro?' e registrado sob o nº '+esc(n.registro):'')+(n.requerente?', a requerimento de '+esc(n.requerente):'');
  const loc=t=>t.lat!=null?'Coordenadas registradas no ato: '+t.lat.toFixed(6)+', '+t.lng.toFixed(6)+' (precisão ± '+Math.round(t.acc||0)+' m'+(t.distEnd!=null?'; '+t.distEnd+' m do ponto cadastrado':'')+').':'Localização do aparelho não disponível no ato.';
- const tabela=ts=>'<table><thead><tr><th>Nº</th><th>Data</th><th>Dia</th><th>Hora</th><th>Ocorrência</th></tr></thead><tbody>'+ts.map(t=>'<tr><td>'+t.n+'ª</td><td>'+br(dIso(t.quando))+'</td><td>'+DOW[new Date(t.quando).getDay()]+'</td><td>'+hm(t.quando)+'</td><td>'+(t.resultado==='positiva'?'Notificação entregue':esc(t.motivo))+(t.informante?'. Informação prestada por '+esc(t.informante):'')+(t.obs?'. '+esc(t.obs):'')+'</td></tr>').join('')+'</tbody></table>';
+ const tabela=ts=>'<table><thead><tr><th>Nº</th><th>Data</th><th>Dia</th><th>Hora</th><th>Ocorrência</th><th>Escrevente</th></tr></thead><tbody>'+ts.map(t=>'<tr><td>'+t.n+'ª</td><td>'+br(dIso(t.quando))+'</td><td>'+DOW[new Date(t.quando).getDay()]+'</td><td>'+hm(t.quando)+'</td><td>'+(t.resultado==='positiva'?'Notificação entregue':esc(t.motivo))+(t.informante?'. Informação prestada por '+esc(t.informante):'')+(t.obs?'. '+esc(t.obs):'')+'</td><td>'+esc(t.escrevente||'—')+'</td></tr>').join('')+'</tbody></table>';
  let corpo='';
  if(ct.tipo==='positiva'){
   const d=dIso(pos.quando),r=pos.recebedor||{};
@@ -610,31 +783,33 @@ async function certidao(n){
   '<p>Decorridos '+dias+' dias da apresentação do documento e realizadas, no mínimo, três diligências, a notificação resultou <b>NEGATIVA (INEXITOSA)</b>.</p>'+n.tentativas.filter(t=>t.lat!=null).map(t=>'<p style="font-size:13px;margin:0 0 4px">'+t.n+'ª diligência: '+loc(t)+'</p>').join('');
  }
  const emi=dIso(ct.emitida),cidadeSede=(c.subt.split(',')[0]||'').trim();
- $('#certDoc').innerHTML='<div class="top"><b>'+esc(c.serventia)+'</b><span>'+esc(c.subt)+'</span><span>'+esc(c.endereco)+(c.tel?' · '+esc(c.tel):'')+'</span></div>'+
+ $('#certDoc').innerHTML='<div class="top"><img src="https://oritdpjnovohorizonte.com.br/wp-content/uploads/2025/11/cropped-nova-logo_Novo-Horizonte-SP-scaled-2.png" alt="" onerror="this.remove()"><b>'+esc(c.serventia)+'</b>'+(c.oficial?'<i>Oficial: '+esc(c.oficial)+'</i>':'')+'<span>'+esc(c.subt)+'</span><span>'+esc(c.endereco)+(c.tel?' · '+esc(c.tel):'')+'</span></div>'+
  '<h4>CERTIDÃO DE NOTIFICAÇÃO '+(ct.tipo==='positiva'?'– POSITIVA':'– NEGATIVA')+'</h4><div class="sub">Protocolo nº '+esc(n.protocolo)+(n.registro?' · Registro nº '+esc(n.registro):'')+'</div>'+corpo+
  '<p>O resultado será averbado à margem do respectivo registro, nos termos do art. 160 da Lei nº 6.015/1973 e do item 42 do Capítulo XIX, Tomo II, das Normas de Serviço da Corregedoria Geral da Justiça do Estado de São Paulo. O referido é verdade e dou fé.</p>'+
  '<p style="text-align:right">'+esc(cidadeSede||'Novo Horizonte')+', '+extenso(emi)+'.</p>'+
- '<div class="ass"><div>'+esc(ct.escrevente||'________________________')+'<br>Escrevente autorizado(a)</div></div>'+
+ '<div class="ass"><div>'+esc(ct.escrevente||'________________________')+'<br>'+esc(ct.cargo||'Escrevente autorizado(a)')+(ct.cpfEsc?' · CPF '+esc(cpfFmt(ct.cpfEsc)):'')+'</div></div>'+
  '<div class="cod">Código de controle: '+esc(ct.codigo)+' · gerado em '+br(emi)+' às '+hm(ct.emitida)+' pelo sistema de diligências. Documento sujeito à conferência e assinatura do escrevente/Oficial.'+(anexos.length?' Acompanham esta certidão '+anexos.length+' página(s) de documento(s) digitalizado(s).':'')+'</div>'+
+ '<div class="cod"><b>Registro de eventos</b> ('+(logIntegro(n.log)?'cadeia íntegra':'ATENÇÃO: cadeia alterada')+')<table style="margin-top:4px"><tbody>'+(n.log||[]).map(e=>'<tr><td>'+br(dIso(e.em))+' '+hm(e.em)+'</td><td>'+esc(e.nome)+(e.cargo?' ('+esc(e.cargo)+')':'')+'</td><td>'+esc(e.acao)+(e.det?' · '+esc(e.det):'')+'</td></tr>').join('')+'</tbody></table></div>'+
  anexos.filter(a=>a[1]).map(([x,img],i)=>'<div class="anexo"><div class="sub"><b>Anexo '+(i+1)+'</b> · '+esc(x.tipo)+' · Protocolo nº '+esc(n.protocolo)+' · digitalizado em '+br(dIso(x.quando))+' às '+hm(x.quando)+'</div><img src="'+img+'" alt="Anexo '+(i+1)+'"></div>').join('');
  $('#cert').classList.add('on');
 }
-$('#cPrint').onclick=()=>window.print();
+$('#cPrint').onclick=()=>{const n=certAtual&&byId(certAtual);if(n){logar(n,'Certidão impressa / salva em PDF','');save()}window.print()};
 $('#cClose').onclick=()=>{$('#cert').classList.remove('on');render()};
 $('#cCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#certDoc').innerText);toast('Texto copiado.')}catch(e){toast('Não foi possível copiar neste navegador.')}};
 
 /* ---------- configurações ---------- */
-const CF=['serventia','subt','endereco','tel','oficial','escrevente','intervalo','minTent','prazo1','prazoFinal','raio','baseLat','baseLng'];
+const CF=['serventia','subt','endereco','tel','oficial','intervalo','minTent','prazo1','prazoFinal','raio','baseLat','baseLng'];
 function fillCfg(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#fCfg'))return;CF.forEach(k=>$('#c_'+k).value=db.cfg[k]??'')}
 $('#fCfg').onsubmit=e=>{e.preventDefault();CF.forEach(k=>{const v=$('#c_'+k).value.trim();db.cfg[k]=['intervalo','minTent','prazo1','prazoFinal','raio','baseLat','baseLng'].includes(k)?(+v.replace(',','.')||DEF_CFG[k]):v});if(db.cfg.minTent<3)db.cfg.minTent=3;if(db.cfg.prazo1>15)db.cfg.prazo1=15;if(db.cfg.prazoFinal<30)db.cfg.prazoFinal=30;save();toast('Configurações salvas.');document.activeElement.blur();render()};
 $('#bBaseGps').onclick=async()=>{const p=await posAgora();if(!p)return toast('Localização indisponível.');$('#c_baseLat').value=p.lat.toFixed(6);$('#c_baseLng').value=p.lng.toFixed(6);toast('Posição capturada. Clique em Salvar.')};
-$('#bExp').onclick=async()=>{const scans={};for(const n of db.notas)for(const x of n.scans||[]){const v=await IDB.get(x.id).catch(()=>null);if(v)scans[x.id]=v}const b=new Blob([JSON.stringify({...db,scans},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='diligencias-rtd-'+hoje()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('#bExp').onclick=async()=>{const scans={};for(const n of db.notas)for(const x of n.scans||[]){const v=await IDB.get(x.id).catch(()=>null);if(v)scans[x.id]=v}auditar('Backup exportado','');const b=new Blob([JSON.stringify({...db,scans},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='diligencias-rtd-'+hoje()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 $('#bImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.notas))throw 0;
- const modo=await ask('Juntar '+d.notas.length+' notificações do arquivo às deste aparelho? (Protocolos repetidos ficam com a versão que tiver mais tentativas.)');if(!modo)return;
+ const modo=await ask('Juntar '+d.notas.length+' notificações'+((d.usuarios||[]).length?' e '+d.usuarios.length+' funcionário(s)':'')+' do arquivo às deste aparelho? (Protocolos repetidos ficam com a versão que tiver mais tentativas.)');if(!modo)return;
  for(const[k,v]of Object.entries(d.scans||{})){try{await IDB.put(k,v)}catch(e){}}
  for(const n of d.notas){const i=db.notas.findIndex(x=>x.id===n.id);if(i<0)db.notas.push(n);else if((n.tentativas||[]).length>=db.notas[i].tentativas.length)db.notas[i]=n}
- save();toast('Backup importado.');render()}catch(err){toast('Arquivo inválido.')}e.target.value=''};
-$('#bZerar').onclick=async()=>{if(await ask('Apagar TODAS as notificações deste aparelho? Faça um backup antes. Não pode ser desfeito.')){db.notas=[];db.rota=null;save();render()}};
+ for(const u of d.usuarios||[])if(!db.usuarios.some(x=>x.id===u.id||x.cpf===u.cpf))db.usuarios.push(u);
+ auditar('Importação de backup',d.notas.length+' notificação(ões)');save();toast('Backup importado.');render()}catch(err){toast('Arquivo inválido.')}e.target.value=''};
+$('#bZerar').onclick=async()=>{if(!isGestor(user))return toast('Somente o Oficial ou o gestor pode apagar os dados.');if(await ask('Apagar TODAS as notificações deste aparelho? Faça um backup antes. Não pode ser desfeito.')){db.notas=[];db.rota=null;auditar('Todas as notificações apagadas','');save();render()}};
 $('#bDemo').onclick=()=>{
  const H=hoje(),mk=(o)=>({id:uid(),status:'pendente',tentativas:[],criado:new Date().toISOString(),exemplo:true,tipo:'PF',...o});
  const ago=(d,h)=>{const x=pd(addD(H,-d));x.setHours(h,15);return x.toISOString()};
@@ -652,7 +827,11 @@ $('#bDemo').onclick=()=>{
 $('#bOtim').onclick=otimizar;$('#bMon').onclick=monitor;
 $('#q').addEventListener('input',e=>{q=e.target.value;renderLista()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#cert').classList.contains('on'))$('#cClose').click();else if($('#ov').classList.contains('on'))fechar()}});
-initMap();resetForm();render();
+$('#usrNovoF').innerHTML=formUsr();
+$('#usrNovo').onsubmit=e=>{e.preventDefault();if(!isGestor(user))return;const u=lerFormUsr('#usrNovo');if(!u)return;db.usuarios.push(u);auditar('Cadastro de funcionário',u.nome+' · '+u.cargo);save();$('#usrNovo').reset();toast('Funcionário cadastrado.');renderUsuarios()};
+$('#bSair').onclick=sair;
+$('#bLogAud').onclick=()=>{const a=db.auditoria;$('#ovc').innerHTML='<div class="hd"><h2 style="margin:0">Registro geral do sistema</h2><button class="x" id="xClose" aria-label="Fechar">×</button></div><p class="m">'+a.length+' evento(s) · '+(logIntegro(a)?'<span class="pill ok">cadeia íntegra</span>':'<span class="pill bad">cadeia alterada</span>')+'</p><div class="hist">'+a.slice().reverse().slice(0,300).map(e=>'<div><b>'+br(dIso(e.em))+' '+hm(e.em)+'</b> · '+esc(e.nome)+'<br>'+esc(e.acao)+(e.det?' <span class="m">· '+esc(e.det)+'</span>':'')+'</div>').join('')+'</div>';$('#ov').classList.add('on');$('#xClose').onclick=fechar};
+initMap();resetForm();user=sessao();if(!user)telaLogin();render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 window.__rtd={agendarProxima,situacao,tspLocal,db:()=>db,registrar,addD};
