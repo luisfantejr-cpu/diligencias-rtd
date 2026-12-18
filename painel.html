@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e1d42">
+<title>Painel do gestor · Diligências RTD</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap">
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#1c1c1c;--mut:#556070;--line:#dce3ec;--acc:#008bd2;--navy:#0e1d42;--gold:#f2b705;--acc2:#e3f2fb;--ok:#127a3e;--okb:#e3f4ea;--bad:#b3261e;--badb:#fbe7e5;--warn:#8a5a00;--warnb:#fff1d6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif}
+button,input,select{font:inherit;color:inherit}
+header{background:#fff;border-bottom:3px solid var(--acc);display:flex;align-items:center;gap:14px;padding:8px 18px;position:sticky;top:0;z-index:900}
+header img{height:40px}
+header h1{font:800 19px/1.1 Overpass,Arial,sans-serif;color:var(--navy);margin:0;flex:1}header h1 small{display:block;font:12px Arial,sans-serif;color:var(--mut);margin-top:2px}
+.live{font-size:12px;font-weight:700;color:var(--ok);background:var(--okb);border-radius:99px;padding:4px 10px;white-space:nowrap}.live::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:pulse 1.6s infinite}
+.live.off{color:var(--warn);background:var(--warnb)}.live.off::before{background:var(--warn);animation:none}
+@keyframes pulse{50%{opacity:.25}}
+nav.tabs{display:flex;gap:4px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:800}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap}
+nav.tabs button.on{color:var(--navy);border-bottom-color:var(--gold)}
+main{max-width:1400px;margin:0 auto;padding:16px 18px 40px}
+section{display:none}section.on{display:block}
+h2{font:800 22px/1.2 Overpass,Arial,sans-serif;color:var(--navy);margin:4px 0 12px}
+h3{font:800 16px Overpass,Arial,sans-serif;color:var(--navy);margin:0 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.kpi b{display:block;font:800 28px/1.1 Overpass,Arial,sans-serif;color:var(--navy)}.kpi span{font-size:13px;color:var(--mut)}
+.kpi.bad b{color:var(--bad)}.kpi.warn b{color:var(--warn)}.kpi.ok b{color:var(--ok)}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+#map{height:62vh;min-height:380px;border-radius:12px;border:1px solid var(--line)}
+.team{display:flex;flex-direction:column;gap:8px}
+.tm{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.tm i{width:14px;height:14px;border-radius:50%}.tm .m{font-size:12px;color:var(--mut)}
+.m{color:var(--mut);font-size:13px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--acc2);color:var(--acc);white-space:nowrap}
+.pill.ok{background:var(--okb);color:var(--ok)}.pill.bad{background:var(--badb);color:var(--bad)}.pill.warn{background:var(--warnb);color:var(--warn)}.pill.g{background:#eef0f4;color:var(--mut)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar input[type=search]{flex:1;min-width:220px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px;background:#fff}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer}.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip .n{opacity:.7;margin-left:5px;font-size:12px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#f8fafc;position:sticky;top:0}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f6f9fc}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:70vh}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}.dots i{width:10px;height:10px;border-radius:50%;border:2px solid #9aa0b8}.dots i.n{background:var(--bad);border-color:var(--bad)}.dots i.p{background:var(--ok);border-color:var(--ok)}
+.feed{display:flex;flex-direction:column}
+.ev{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.ev time{font-size:12px;color:var(--mut)}.ev.novo{animation:flash 2s}
+@keyframes flash{from{background:var(--acc2)}to{background:transparent}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);font-size:14px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.bad{color:var(--bad)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #7c86f0;outline-offset:2px}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.18);z-index:1200;overflow:auto;transform:translateX(105%);transition:transform .2s;padding:16px 18px 40px}
+#drawer.on{transform:none}
+#veil{position:fixed;inset:0;background:rgba(15,17,35,.35);z-index:1100;display:none}#veil.on{display:block}
+.x{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;min-width:44px;min-height:44px}
+.hist{border-left:3px solid var(--line);padding-left:12px;margin:8px 0}.hist div{margin:7px 0;font-size:14px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{width:110px;height:140px;object-fit:cover;border:1px solid var(--line);border-radius:8px}
+#login{position:fixed;inset:0;z-index:2000;background:linear-gradient(160deg,#0e1d42 0%,#0e1d42 55%,#008bd2 100%);overflow:auto}
+.lwrap{max-width:460px;margin:0 auto;padding:28px 16px}.lwrap>img{display:block;height:64px;margin:0 auto 14px;background:#fff;border-radius:12px;padding:8px 14px}
+.sheet{background:#fff;border-radius:18px;padding:18px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 12px}.full{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+label input,label select{display:block;width:100%;margin-top:4px;font-size:16px;font-weight:400;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
+.note{font-size:13px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mk{color:#fff;border:2px solid #fff;border-radius:50%;width:26px!important;height:26px!important;display:grid!important;place-items:center;font:700 11px Arial,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pess{border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.35);width:22px!important;height:22px!important}
+.pess.vivo{box-shadow:0 0 0 6px rgba(18,122,62,.25),0 2px 6px rgba(0,0,0,.35)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:3000;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="login"><div class="lwrap"><img src="https://oritdpjnovohorizonte.com.br/wp-content/uploads/2025/11/cropped-nova-logo_Novo-Horizonte-SP-scaled-2.png" alt="Registro de Imóveis · Novo Horizonte" onerror="this.style.display='none'"><p style="color:#fff;text-align:center;margin:0 0 14px;font-weight:700">Painel do gestor · Diligências RTD</p><div class="sheet" id="loginBox"><p>Carregando...</p></div></div></div>
+
+<header>
+ <img src="https://oritdpjnovohorizonte.com.br/wp-content/uploads/2025/11/cropped-nova-logo_Novo-Horizonte-SP-scaled-2.png" alt="" onerror="this.style.display='none'">
+ <h1>Painel do gestor<small id="who"></small></h1>
+ <span class="live off" id="live">Conectando</span>
+ <a class="btn" href="index.html">Abrir o app</a>
+ <button class="btn" id="bSair">Sair</button>
+</header>
+<nav class="tabs">
+ <button data-t="geral" class="on">Visão geral</button>
+ <button data-t="notas">Notificações</button>
+ <button data-t="ativ">Atividade</button>
+ <button data-t="equipe">Equipe</button>
+</nav>
+<main>
+ <section id="t-geral" class="on">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+   <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Mapa de hoje</h3><label class="m" style="font-weight:400"><input type="checkbox" id="chkRotas" checked style="width:auto;display:inline;min-height:0"> rotas planejadas</label></div><div id="map"></div>
+    <div class="legend"><span><i style="background:#0e1d42"></i>pendente</span><span><i style="background:#8a5a00"></i>atrasada / aguardando</span><span><i style="background:#b3261e"></i>apta à negativa</span><span><i style="background:#127a3e"></i>cumprida hoje</span><span>● colorido = funcionário · linha cheia = trajeto percorrido · tracejada = rota planejada</span></div></div>
+   <div class="card"><h3>Equipe em campo</h3><p class="m" style="margin-top:0">A posição só é enviada enquanto a rota está em andamento no app.</p><div class="team" id="team"></div>
+    <h3 style="margin-top:16px">Últimos atos</h3><div class="feed" id="feedMini"></div></div>
+  </div>
+ </section>
+ <section id="t-notas">
+  <div class="bar"><input type="search" id="q" placeholder="Buscar protocolo, registro, nome, endereço, notificante"><span id="fst"></span></div>
+  <div class="tw"><table><thead><tr><th>Protocolo</th><th>Destinatário</th><th>Cidade</th><th>Situação</th><th>Tentativas</th><th>Próxima</th><th>Última alteração</th></tr></thead><tbody id="tb"></tbody></table></div>
+ </section>
+ <section id="t-ativ">
+  <div class="row" style="justify-content:space-between"><h2>Atividade em tempo real</h2><button class="btn" id="bConf">Conferir integridade do registro</button></div>
+  <p class="m" id="confRes" style="margin-top:0">Cada ato fica gravado no servidor com data e hora do servidor, encadeado por hash (SHA-256). O registro não pode ser alterado nem apagado.</p>
+  <div class="card feed" id="feed"></div>
+ </section>
+ <section id="t-equipe">
+  <h2>Equipe</h2>
+  <p class="note">Cada funcionário cria a própria conta no app (e-mail, senha e aplicativo autenticador). Novas contas aparecem aqui como <b>aguardando</b> até você liberar.</p>
+  <div class="tw"><table><thead><tr><th>Nome</th><th>CPF</th><th>Cargo</th><th>Gestor</th><th>Acesso</th><th>Última posição</th><th></th></tr></thead><tbody id="tbEq"></tbody></table></div>
+ </section>
+</main>
+<div id="veil"></div><aside id="drawer" aria-label="Detalhe da notificação"></aside>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="nuvem.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const hoje=()=>ymd(new Date());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const br=s=>s?s.split('-').reverse().join('/'):'';
+const dh=iso=>{const d=new Date(iso);return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+' '+pad2(d.getHours())+'h'+pad2(d.getMinutes())};
+const hm=iso=>{const d=new Date(iso);return pad2(d.getHours())+'h'+pad2(d.getMinutes())};
+const ha=iso=>{const s=(Date.now()-new Date(iso))/1000;return s<60?'agora':s<3600?'há '+Math.round(s/60)+' min':s<86400?'há '+Math.round(s/3600)+' h':'em '+dh(iso)};
+const PER={manha:'Manhã',tarde:'Tarde',noite:'Noite'};
+const CARGOS=['Oficial','Oficial substituto(a)','Escrevente autorizado(a)','Auxiliar'];
+const CORES=['#008bd2','#e4572e','#7b2cbf','#2a9d8f','#f2b705','#d81b60','#3949ab','#6d4c41'];
+const R={prazo1:15,prazoFinal:30,minTent:3};
+function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms)}
+const endTxt=n=>[n.endereco,n.complemento,n.bairro].filter(Boolean).join(', ')+(n.cidade?' – '+n.cidade:'');
+function situacao(n){
+ const H=hoje(),t=n.tentativas||[];
+ if(n.status==='positiva')return n.certidao?{t:'Cumprida (positiva)',c:'ok',fim:1,k:'cump'}:{t:'Recebida · falta certidão',c:'warn',k:'cert'};
+ if(n.status==='negativa')return{t:'Inexitosa (negativa)',c:'bad',fim:1,k:'cump'};
+ if(n.status==='retirada')return{t:'Retirada a pedido',c:'g',fim:1,k:'cump'};
+ if(n.status==='aguardando')return H>=n.liberacao?{t:'Apta à certidão negativa',c:'bad',k:'apta'}:{t:'Aguarda 30 dias (libera '+br(n.liberacao)+')',c:'warn',k:'agu'};
+ if(!t.length&&n.apresentacao&&H>addD(n.apresentacao,R.prazo1))return{t:'1ª diligência fora do prazo',c:'bad',k:'atr'};
+ if(!n.proxima)return{t:'Sem agendamento',c:'warn',k:'atr'};
+ if(n.proxima.data<H)return{t:'Atrasada ('+br(n.proxima.data)+')',c:'warn',k:'atr'};
+ if(n.proxima.data===H)return{t:'Hoje · '+PER[n.proxima.periodo],c:'',k:'hoje'};
+ return{t:'Agendada '+br(n.proxima.data),c:'',k:'ag'};
+}
+const dots=n=>{const t=n.tentativas||[];const max=Math.max(R.minTent,t.length);let s='';for(let i=0;i<max;i++)s+='<i class="'+(t[i]?(t[i].resultado==='positiva'?'p':'n'):'')+'"></i>';return '<span class="dots">'+s+'</span>'};
+
+const S={notas:new Map(),perfis:new Map(),pos:new Map(),traj:new Map(),rotas:new Map(),ev:[],linhas:new Map()};
+const cor=uid=>{const ids=[...S.perfis.keys()].sort();const i=ids.indexOf(uid);return CORES[(i<0?0:i)%CORES.length]};
+const nomeDe=uid=>{const p=S.perfis.get(uid);return p?p.nome:'—'};
+const curto=nm=>{const w=(nm||'').split(' ');return w.length>1?w[0]+' '+w[w.length-1]:w[0]};
+
+/* ---------- abas ---------- */
+let aba='geral';
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>irPara(b.dataset.t));
+function irPara(t){aba=t;document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));if(t==='geral'&&map)setTimeout(()=>map.invalidateSize(),50);render()}
+
+/* ---------- mapa ---------- */
+let map=null,lyN,lyP,lyT,lyR,primeiraVista=true;
+function initMap(){
+ if(!window.L){$('#map').innerHTML='<p class="m" style="padding:20px">Mapa indisponível.</p>';return}
+ map=L.map('map').setView([-21.40,-49.15],11);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ lyR=L.layerGroup().addTo(map);lyT=L.layerGroup().addTo(map);lyN=L.layerGroup().addTo(map);lyP=L.layerGroup().addTo(map);
+}
+$('#chkRotas').onchange=()=>desenhar();
+function desenhar(){
+ if(!map)return;lyN.clearLayers();lyP.clearLayers();lyT.clearLayers();lyR.clearLayers();
+ const H=hoje(),pts=[];
+ for(const n of S.notas.values()){if(n.lat==null)continue;const s=situacao(n);const cumpHoje=s.fim&&(n.tentativas||[]).some(t=>(t.quando||'').slice(0,10)===H);
+  if(s.fim&&!cumpHoje)continue;const c=cumpHoje?'#127a3e':s.k==='apta'?'#b3261e':(s.k==='atr'||s.k==='agu'||s.k==='cert')?'#8a5a00':'#0e1d42';
+  const m=L.marker([n.lat,n.lng],{icon:L.divIcon({className:'',html:'<div class="mk" style="background:'+c+'">'+esc(String(n.protocolo||'').slice(-3))+'</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(lyN);
+  m.bindTooltip(esc(n.protocolo+' · '+n.nome)+'<br>'+esc(s.t));m.on('click',()=>detalhe(n.id));pts.push([n.lat,n.lng])}
+ for(const[uid,arr]of S.traj){if(arr.length>1)L.polyline(arr.map(p=>[p.lat,p.lng]),{color:cor(uid),weight:4,opacity:.85}).addTo(lyT).bindTooltip('Trajeto de hoje · '+esc(nomeDe(uid)))}
+ if($('#chkRotas').checked)for(const[uid,r]of S.rotas){if(r.geo&&r.geo.length)L.polyline(r.geo,{color:cor(uid),weight:3,opacity:.6,dashArray:'6 8'}).addTo(lyR).bindTooltip('Rota planejada · '+esc(nomeDe(uid))+(r.km?' · '+r.km.toFixed(1)+' km':''))}
+ for(const p of S.pos.values()){const vivo=p.em_rota&&Date.now()-new Date(p.em)<15*60e3;if(!vivo&&p.em.slice(0,10)!==H)continue;
+  L.marker([p.lat,p.lng],{zIndexOffset:1000,icon:L.divIcon({className:'',html:'<div class="pess'+(vivo?' vivo':'')+'" style="background:'+(vivo?cor(p.uid):'#9aa0b8')+'"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(lyP).bindTooltip(esc(nomeDe(p.uid))+' · '+(vivo?'em rota':'fora de rota')+' · '+ha(p.em));pts.push([p.lat,p.lng])}
+ if(primeiraVista&&pts.length){map.fitBounds(pts,{padding:[30,30],maxZoom:15});primeiraVista=false}
+}
+
+/* ---------- render ---------- */
+function render(){
+ const L1=[...S.notas.values()],H=hoje(),c=k=>L1.filter(n=>situacao(n).k===k).length;
+ const mes=L1.filter(n=>situacao(n).fim&&n.certidao&&(n.certidao.emitida||'').slice(0,7)===H.slice(0,7)).length;
+ const K=[['Em andamento',L1.filter(n=>!situacao(n).fim).length,'','abertas'],['Para hoje',c('hoje'),'','hoje'],['Atrasadas',c('atr'),'warn','atr'],['Aptas à negativa',c('apta'),'bad','apta'],['Falta certidão',c('cert'),'warn','cert'],['Certidões no mês',mes,'ok','cump']];
+ $('#kpis').innerHTML=K.map(([l,v,cl,f])=>'<div class="kpi '+cl+'" data-f="'+f+'" role="button" tabindex="0"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+ $('#kpis').querySelectorAll('.kpi').forEach(k=>k.onclick=()=>{fst=k.dataset.f;irPara('notas')});
+ if(aba==='geral'){renderEquipeCampo();renderFeed($('#feedMini'),8);desenhar()}
+ if(aba==='notas')renderNotas();
+ if(aba==='ativ')renderFeed($('#feed'),300);
+ if(aba==='equipe')renderEquipe();
+}
+function renderEquipeCampo(){
+ const H=hoje();const ativos=[...S.perfis.values()].filter(p=>p.ativo);
+ $('#team').innerHTML=ativos.map(p=>{const po=S.pos.get(p.id);const vivo=po&&po.em_rota&&Date.now()-new Date(po.em)<15*60e3;const tj=S.traj.get(p.id)||[];let km=0;for(let i=1;i<tj.length;i++)km+=dist(tj[i-1],tj[i]);
+  const feitos=[...S.notas.values()].reduce((a,n)=>a+(n.tentativas||[]).filter(t=>t.uid===p.id&&(t.quando||'').slice(0,10)===H).length,0);
+  return '<div class="tm" data-u="'+p.id+'"><i style="background:'+(vivo?cor(p.id):'#c5cad6')+'"></i><div><b>'+esc(curto(p.nome))+'</b><div class="m">'+esc(p.cargo)+' · '+(vivo?'em rota · '+ha(po.em):po?'fora de rota · '+ha(po.em):'sem posição hoje')+'</div></div><div class="m" style="text-align:right">'+feitos+' diligência'+(feitos===1?'':'s')+'<br>'+(km/1000).toFixed(1).replace('.',',')+' km</div></div>'}).join('')||'<p class="m">Nenhum funcionário ativo.</p>';
+ $('#team').querySelectorAll('.tm').forEach(el=>el.onclick=()=>{const po=S.pos.get(el.dataset.u);if(po&&map)map.setView([po.lat,po.lng],16)});
+}
+function dist(a,b){const R=6371e3,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+let fst='abertas',q='';
+$('#q').addEventListener('input',e=>{q=e.target.value.toLowerCase();renderNotas()});
+function renderNotas(){
+ const F={abertas:n=>!situacao(n).fim,hoje:n=>situacao(n).k==='hoje',atr:n=>situacao(n).k==='atr',apta:n=>situacao(n).k==='apta',cert:n=>situacao(n).k==='cert',cump:n=>!!situacao(n).fim,todas:()=>true};
+ const L1=[...S.notas.values()];
+ $('#fst').innerHTML=[['abertas','Em andamento'],['hoje','Hoje'],['atr','Atrasadas'],['apta','Aptas à negativa'],['cert','Falta certidão'],['cump','Encerradas'],['todas','Todas']].map(([k,l])=>'<button class="chip'+(k===fst?' on':'')+'" data-k="'+k+'">'+l+'<span class="n">'+L1.filter(F[k]).length+'</span></button>').join(' ');
+ $('#fst').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{fst=b.dataset.k;renderNotas()});
+ const rows=L1.filter(n=>F[fst](n)&&(!q||[n.protocolo,n.registro,n.nome,endTxt(n),n.notificante,n.requerente].join(' ').toLowerCase().includes(q))).sort((a,b)=>((a.proxima&&a.proxima.data)||'9')<((b.proxima&&b.proxima.data)||'9')?-1:1);
+ $('#tb').innerHTML=rows.map(n=>{const s=situacao(n),l=S.linhas.get(n.id)||{};return '<tr data-id="'+esc(n.id)+'"><td><b>'+esc(n.protocolo)+'</b>'+(n.registro?'<div class="m">Reg. '+esc(n.registro)+'</div>':'')+'</td><td>'+esc(n.nome)+'<div class="m">'+esc(endTxt(n))+'</div></td><td>'+esc(n.cidade)+'</td><td><span class="pill '+s.c+'">'+esc(s.t)+'</span></td><td>'+dots(n)+'</td><td>'+(n.proxima?br(n.proxima.data)+'<div class="m">'+PER[n.proxima.periodo]+'</div>':'—')+'</td><td>'+(l.atualizado_em?ha(l.atualizado_em)+'<div class="m">'+esc(curto(nomeDe(l.atualizado_por)))+'</div>':'')+'</td></tr>'}).join('')||'<tr><td colspan="7" class="m" style="text-align:center;padding:24px">Nada encontrado.</td></tr>';
+ $('#tb').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=()=>detalhe(tr.dataset.id));
+}
+function renderFeed(el,max){
+ el.innerHTML=S.ev.slice(0,max).map(e=>{const n=e.nota_id&&S.notas.get(e.nota_id);return '<div class="ev'+(e._novo?' novo':'')+'"><time>'+dh(e.em)+'</time><div><b>'+esc(curto(e.nome))+'</b> · '+esc(e.acao)+(n?' · <a href="#" data-id="'+esc(n.id)+'">prot. '+esc(n.protocolo)+'</a>':'')+(e.det?'<div class="m">'+esc(e.det)+'</div>':'')+'</div></div>'}).join('')||'<p class="m">Nenhum ato registrado ainda.</p>';
+ el.querySelectorAll('a[data-id]').forEach(a=>a.onclick=ev=>{ev.preventDefault();detalhe(a.dataset.id)});
+}
+function renderEquipe(){
+ const me=Nuvem.perfil.id;
+ $('#tbEq').innerHTML=[...S.perfis.values()].sort((a,b)=>(a.ativo===b.ativo?0:a.ativo?1:-1)||a.nome.localeCompare(b.nome)).map(p=>{const po=S.pos.get(p.id);const eu=p.id===me;
+  return '<tr data-u="'+p.id+'"><td><b>'+esc(p.nome)+'</b>'+(eu?' <span class="pill">você</span>':'')+'</td><td>'+esc(p.cpf)+'</td><td><select data-f="cargo"'+(eu?' disabled':'')+'>'+CARGOS.map(c=>'<option'+(c===p.cargo?' selected':'')+'>'+c+'</option>').join('')+'</select></td><td><input type="checkbox" data-f="gestor"'+(p.gestor?' checked':'')+(eu?' disabled':'')+'></td><td>'+(eu?'<span class="pill ok">ativo</span>':'<button class="btn" data-f="ativo">'+(p.ativo?'Desativar':'<b style="color:var(--ok)">Liberar acesso</b>')+'</button> '+(p.ativo?'':'<span class="pill warn">aguardando</span>'))+'</td><td class="m">'+(po?ha(po.em):'—')+'</td><td>'+(eu?'':'<button class="btn bad" data-f="mfa">Redefinir 2FA</button>')+'</td></tr>'}).join('');
+ $('#tbEq').querySelectorAll('tr').forEach(tr=>{const id=tr.dataset.u,p=S.perfis.get(id);
+  tr.querySelectorAll('[data-f]').forEach(el=>{const f=el.dataset.f;const go=async(ch,det)=>{const{error}=await Nuvem.sb.from('perfis').update(ch).eq('id',id);if(error){toast(error.message,5000);await carregarPerfis();renderEquipe();return}Nuvem.evento(null,'Equipe: '+det,p.nome);Object.assign(p,ch);toast('Alteração salva.');renderEquipe()};
+   if(f==='cargo')el.onchange=()=>go({cargo:el.value},'cargo alterado para '+el.value);
+   if(f==='gestor')el.onchange=()=>go({gestor:el.checked},el.checked?'gestor concedido':'gestor retirado');
+   if(f==='ativo')el.onclick=()=>{if(p.ativo&&!confirm('Desativar o acesso de '+p.nome+'?'))return;go({ativo:!p.ativo},p.ativo?'acesso desativado':'acesso liberado')};
+   if(f==='mfa')el.onclick=async()=>{if(!confirm('Redefinir o 2º fator de '+p.nome+'? No próximo acesso, a pessoa cadastrará o autenticador de novo.'))return;const{error}=await Nuvem.sb.rpc('redefinir_2fa',{alvo:id});toast(error?error.message:'2º fator redefinido.',5000)};
+  })});
+}
+
+/* ---------- detalhe ---------- */
+async function detalhe(id){
+ const n=S.notas.get(id);if(!n)return;const s=situacao(n);
+ const tent=(n.tentativas||[]).map(t=>'<div><b>'+t.n+'ª</b> · '+dh(t.quando)+' · '+(t.resultado==='positiva'?'<span class="pill ok">positiva</span>':'<span class="pill bad">negativa</span> '+esc(t.motivo||''))+'<br><span class="m">'+esc(t.escrevente||'')+(t.distEnd!=null?' · GPS a '+t.distEnd+' m do endereço':t.lat!=null?' · com GPS':' · sem GPS')+(t.obs?' · '+esc(t.obs):'')+'</span></div>').join('')||'<p class="m">Nenhuma tentativa.</p>';
+ $('#drawer').innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="pill '+s.c+'">'+esc(s.t)+'</span><h2 style="margin:6px 0 2px">Protocolo '+esc(n.protocolo)+'</h2><div class="m">'+(n.registro?'Registro '+esc(n.registro)+' · ':'')+'Protocolado em '+br(n.apresentacao)+(n.notificante?' · Notificante: '+esc(n.notificante):'')+'</div></div><button class="x" id="xD" aria-label="Fechar">×</button></div>'+
+ '<div class="card" style="margin:12px 0"><b>'+esc(n.nome)+'</b><div class="m">'+(n.doc?esc(n.doc)+' · ':'')+esc(endTxt(n))+'</div>'+(n.proxima?'<div class="m">Próxima tentativa: '+br(n.proxima.data)+' · '+PER[n.proxima.periodo]+'</div>':'')+(n.certidao?'<div class="m">Certidão '+esc(n.certidao.tipo)+' emitida em '+dh(n.certidao.emitida)+' por '+esc(n.certidao.escrevente)+' · código '+esc(n.certidao.codigo)+'</div>':'')+'</div>'+
+ '<h3>Tentativas '+dots(n)+'</h3><div class="hist">'+tent+'</div><h3>Documentos digitalizados</h3><div class="thumbs" id="dScans"><span class="m">'+((n.scans||[]).length?'Carregando...':'Nenhum.')+'</span></div>'+
+ '<h3 style="margin-top:14px">Registro de eventos no servidor</h3><div class="hist" id="dEv"><span class="m">Carregando...</span></div>';
+ $('#drawer').classList.add('on');$('#veil').classList.add('on');$('#xD').onclick=fecharD;
+ const {data:ev}=await Nuvem.sb.from('eventos').select('*').eq('nota_id',id).order('id',{ascending:false}).limit(300);
+ $('#dEv').innerHTML=(ev||[]).map(e=>'<div><b>'+dh(e.em)+'</b> · '+esc(e.nome)+' <span class="m">('+esc(e.cargo||'')+')</span><br>'+esc(e.acao)+(e.det?' <span class="m">· '+esc(e.det)+'</span>':'')+'<div class="m" style="font-family:monospace;font-size:11px">'+esc((e.hash||'').slice(0,16))+'</div></div>').join('')||'<span class="m">Sem eventos.</span>';
+ if((n.scans||[]).length){const ims=await Promise.all(n.scans.map(async x=>{const u=await Nuvem.urlAnexo(n.id+'/'+x.id+'.jpg');return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener" title="'+esc(x.tipo||'')+'"><img src="'+esc(u)+'" alt="'+esc(x.tipo||'documento')+'"></a>':''}));$('#dScans').innerHTML=ims.join('')||'<span class="m">Ainda não enviados pelo aparelho.</span>'}
+}
+function fecharD(){$('#drawer').classList.remove('on');$('#veil').classList.remove('on')}
+$('#veil').onclick=fecharD;document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharD()});
+
+/* ---------- dados ---------- */
+async function carregarPerfis(){const{data}=await Nuvem.sb.from('perfis').select('*');S.perfis=new Map((data||[]).map(p=>[p.id,p]))}
+async function carregar(){
+ const ini=new Date();ini.setHours(0,0,0,0);
+ const [n,ev,po,tj,ro]=await Promise.all([
+  Nuvem.sb.from('notas').select('id,dados,atualizado_em,atualizado_por').eq('excluida',false).limit(5000),
+  Nuvem.sb.from('eventos').select('*').order('id',{ascending:false}).limit(300),
+  Nuvem.sb.from('posicoes').select('*'),
+  Nuvem.sb.from('trajetos').select('*').gte('em',ini.toISOString()).order('em').limit(20000),
+  Nuvem.sb.from('rotas').select('*').eq('data',hoje()).order('criado_em')]);
+ await carregarPerfis();
+ S.notas=new Map((n.data||[]).map(r=>[r.id,r.dados]));S.linhas=new Map((n.data||[]).map(r=>[r.id,r]));
+ S.ev=ev.data||[];S.pos=new Map((po.data||[]).map(p=>[p.uid,p]));
+ S.traj=new Map();for(const t of tj.data||[]){if(!S.traj.has(t.uid))S.traj.set(t.uid,[]);S.traj.get(t.uid).push(t)}
+ S.rotas=new Map();for(const r of ro.data||[])S.rotas.set(r.uid,r);
+}
+let tR=null;const agendar=()=>{clearTimeout(tR);tR=setTimeout(render,250)};
+async function tempoReal(){
+ const ch=await Nuvem.ouvir(['notas','eventos','posicoes','trajetos','rotas','perfis'],(t,p)=>{const r=p.new||{};
+  if(t==='notas'){if(r.excluida)S.notas.delete(r.id);else if(r.dados){S.notas.set(r.id,r.dados);S.linhas.set(r.id,r)}}
+  if(t==='eventos'&&r.id){S.ev.unshift({...r,_novo:1});S.ev.length=Math.min(S.ev.length,500);setTimeout(()=>{r._novo=0},2000)}
+  if(t==='posicoes'&&r.uid)S.pos.set(r.uid,r);
+  if(t==='trajetos'&&r.uid&&r.em&&r.em.slice(0,10)===hoje()){if(!S.traj.has(r.uid))S.traj.set(r.uid,[]);S.traj.get(r.uid).push(r)}
+  if(t==='rotas'&&r.uid&&r.data===hoje())S.rotas.set(r.uid,r);
+  if(t==='perfis'&&r.id)S.perfis.set(r.id,r);
+  agendar()});
+ const live=$('#live');const st=s=>{const ok=s==='SUBSCRIBED';live.classList.toggle('off',!ok);live.textContent=ok?'Ao vivo':'Reconectando'};
+setInterval(()=>st(ch.state==='joined'?'SUBSCRIBED':'X'),2000);setTimeout(()=>st(ch.state==='joined'?'SUBSCRIBED':'X'),800);
+}
+$('#bConf').onclick=async()=>{$('#confRes').textContent='Conferindo...';const{data,error}=await Nuvem.sb.rpc('confere_eventos');if(error)return $('#confRes').textContent=error.message;const r=data[0];$('#confRes').innerHTML=r.quebras?'<span class="pill bad">'+r.quebras+' quebra(s) na cadeia</span> em '+r.total+' eventos.':'<span class="pill ok">Cadeia íntegra</span> · '+r.total+' eventos conferidos em '+dh(new Date().toISOString())+'.'};
+$('#bSair').onclick=async()=>{await Nuvem.sair();location.reload()};
+setInterval(()=>{if(aba==='geral')renderEquipeCampo()},30000);
+
+(async()=>{
+ if(!window.Nuvem||!Nuvem.ativo){$('#loginBox').innerHTML='<h2>Servidor não configurado</h2><p>O painel precisa do servidor. Preencha o arquivo <b>config.js</b> com a URL e a chave pública do Supabase.</p>';return}
+ try{await Nuvem.init()}catch(e){$('#loginBox').innerHTML='<h2>Sem conexão</h2><p>'+esc(e.message)+'</p>';return}
+ const p=await Nuvem.telaAuth($('#loginBox'),{exigeGestor:true,cargos:CARGOS});
+ $('#login').hidden=true;$('#who').textContent=p.nome+' · '+p.cargo;
+ initMap();await carregar();render();await tempoReal();
+ Nuvem.evento(null,'Acesso ao painel do gestor','');
+})();
+window.__painel={S,render};
+}
+</script>
+</body>
+</html>

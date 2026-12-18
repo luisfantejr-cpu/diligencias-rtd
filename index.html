@@ -127,6 +127,7 @@ canvas.sig{width:100%;height:170px;border:2px dashed #9aa0b8;border-radius:10px;
 }
 /* v6 UX */
 #gps{border:0;cursor:pointer;font-weight:600}#gps.on{background:var(--okb);color:var(--ok)}
+#sync{font-size:12px;background:var(--acc2);color:var(--navy);border-radius:99px;padding:4px 10px;white-space:nowrap;font-weight:700}
 #net{font-size:12px;background:var(--warnb);color:var(--warn);border-radius:99px;padding:4px 10px;white-space:nowrap;font-weight:700}
 .hello{font-size:14px;color:var(--mut);margin:2px 0 10px}.hello b{color:var(--navy)}
 .next{background:var(--navy);color:#fff;border-radius:16px;padding:16px;margin:0 0 12px;box-shadow:0 6px 18px rgba(14,29,66,.18)}
@@ -172,6 +173,7 @@ details.sec[open]{padding-bottom:14px}details.sec.risco>summary{color:var(--bad)
  <img src="https://oritdpjnovohorizonte.com.br/wp-content/uploads/2025/11/cropped-nova-logo_Novo-Horizonte-SP-scaled-2.png" alt="Registro de Imóveis · Novo Horizonte" onerror="this.style.display='none'">
  <h1>Diligências RTD<small id="hsub">Notificações extrajudiciais</small></h1>
  <span id="net" hidden>Sem internet</span>
+ <span id="sync" hidden></span>
  <button id="gps" type="button" title="Ligar/desligar o aviso de chegada">GPS off</button>
 </header>
 
@@ -324,6 +326,8 @@ details.sec[open]{padding-bottom:14px}details.sec.risco>summary{color:var(--bad)
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="nuvem.js"></script>
 <script>
 {
 /* ---------- constantes ---------- */
@@ -358,7 +362,7 @@ function ask(msg){return new Promise(res=>{$('#askTxt').textContent=msg;$('#ask'
 /* ---------- dados ---------- */
 let db;
 function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}d=d||{};d.cfg={...DEF_CFG,...(d.cfg||{})};if(!d.cfg.v2){for(const k of['serventia','endereco','oficial'])d.cfg[k]=DEF_CFG[k];d.cfg.v2=1}delete d.cfg.escrevente;d.notas=d.notas||[];d.usuarios=d.usuarios||[];d.auditoria=d.auditoria||[];d.rota=d.rota||null;return d}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Sem espaço no aparelho: baixe um backup e apague notificações antigas.',6000)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Sem espaço no aparelho: baixe um backup e apague notificações antigas.',6000)}if(window.Nuvem&&Nuvem.perfil)Nuvem.enviarNotas(db.notas)}
 db=load();
 const IDB={_d:null,open(){return this._d||(this._d=new Promise((res,rej)=>{const r=indexedDB.open('rtd-scans',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
  async tx(mode,fn){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('s',mode);const q=fn(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})},
@@ -377,11 +381,11 @@ const CARGOS=['Oficial','Oficial substituto(a)','Escrevente autorizado(a)','Auxi
 const isGestor=u=>u&&(u.gestor||/^Oficial/.test(u.cargo));
 function sessao(){try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.ate>Date.now()){const u=db.usuarios.find(x=>x.id===s.uid&&x.ativo!==false);if(u)return u}}catch(e){}return null}
 function entrarComo(u){user=u;try{localStorage.setItem(SKEY,JSON.stringify({uid:u.id,ate:Date.now()+12*3600e3}))}catch(e){}auditar('Entrada no sistema','');$('#login').classList.remove('on');render()}
-function sair(){if(watch!=null)monitor();auditar('Saída do sistema','');user=null;try{localStorage.removeItem(SKEY)}catch(e){}telaLogin()}
+function sair(){if(watch!=null)monitor();if(window.Nuvem&&Nuvem.perfil){auditar('Saída do sistema','');Nuvem.sair().then(()=>location.reload());return}auditar('Saída do sistema','');user=null;try{localStorage.removeItem(SKEY)}catch(e){}telaLogin()}
 const pinHash=(u,pin)=>sha256(u.salt+'|'+pin);
 function logEntry(prev,acao,det,extra){const u=user||{};const e={em:new Date().toISOString(),uid:u.id||'',nome:u.nome||'(sem usuário)',cargo:u.cargo||'',acao,det:det||'',...(extra||{})};e.h=sha256(prev+JSON.stringify(e)).slice(0,24);return e}
-function logar(n,acao,det,extra){n.log=n.log||[];const prev=n.log.length?n.log[n.log.length-1].h:'';n.log.push(logEntry(prev,acao,det,extra))}
-function auditar(acao,det){const a=db.auditoria;const prev=a.length?a[a.length-1].h:'';a.push(logEntry(prev,acao,det));if(a.length>2000)a.splice(0,a.length-2000);save()}
+function logar(n,acao,det,extra){n.log=n.log||[];const prev=n.log.length?n.log[n.log.length-1].h:'';n.log.push(logEntry(prev,acao,det,extra));if(window.Nuvem&&Nuvem.perfil)Nuvem.evento(n.id,acao,det,me)}
+function auditar(acao,det){if(window.Nuvem&&Nuvem.perfil)Nuvem.evento(null,acao,det);const a=db.auditoria;const prev=a.length?a[a.length-1].h:'';a.push(logEntry(prev,acao,det));if(a.length>2000)a.splice(0,a.length-2000);save()}
 function logIntegro(arr){let prev='';for(const e of arr||[]){const{h,...r}=e;if(sha256(prev+JSON.stringify(r)).slice(0,24)!==h)return false;prev=h}return true}
 function telaLogin(){
  $('#lgOf').textContent=db.cfg.serventia+' · Oficial: '+(db.cfg.oficial||'');const L=$('#login'),ativos=db.usuarios.filter(u=>u.ativo!==false);L.classList.add('on');
@@ -403,6 +407,7 @@ function lerFormUsr(sel){const v={};document.querySelectorAll(sel+' [data-k]').f
 const cpfFmt=c=>c&&c.length===11?c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):c||'';
 function renderUsuarios(){
  const el=$('#usrList');if(!el)return;const g=isGestor(user);
+ if(window.Nuvem&&Nuvem.perfil){const p=Nuvem.perfil;el.innerHTML='<div class="card" style="margin:6px 0;padding:10px 12px"><b>'+esc(p.nome)+'</b> <span class="m">· '+esc(p.cargo)+(p.gestor?' · gestor':'')+'</span><div class="m">'+esc(p.email||'')+' · CPF '+esc(cpfFmt(p.cpf))+'</div><div class="m"><span class="pill ok">2 fatores ativo</span> <span class="pill">servidor</span></div></div>'+(g?'<a class="btn p" href="painel.html" target="_blank" rel="noopener">Abrir painel do gestor</a><p class="note">Cadastro, liberação e cargos dos funcionários ficam no painel do gestor. Cada funcionário cria a própria conta no app (e-mail, senha e autenticador) e aguarda a liberação.</p>':'');$('#usrNovo').style.display='none';document.querySelectorAll('#usrCard>.note').forEach(x=>x.style.display='none');return}
  el.innerHTML=db.usuarios.map(u=>'<div class="card" style="margin:6px 0;padding:10px 12px"><div class="row" style="justify-content:space-between"><span><b>'+esc(u.nome)+'</b> <span class="m">· '+esc(u.cargo)+(u.gestor?' · gestor':'')+'</span></span><span class="pill '+(u.ativo===false?'bad':'ok')+'">'+(u.ativo===false?'inativo':'ativo')+'</span></div><div class="m">CPF '+esc(cpfFmt(u.cpf))+' · cadastrado em '+br(dIso(u.criado))+'</div>'+
   '<div class="acts">'+(user&&u.id===user.id?'<button class="btn s" data-u="pin" data-id="'+u.id+'">Trocar meu PIN</button>':'')+(g&&u.id!==user.id?'<button class="btn s" data-u="tog" data-id="'+u.id+'">'+(u.ativo===false?'Reativar':'Desativar')+'</button><button class="btn s" data-u="reset" data-id="'+u.id+'">Redefinir PIN</button>':'')+'</div></div>').join('');
  $('#usrNovo').style.display=g?'':'none';
@@ -504,7 +509,7 @@ async function otimizar(){
   r.ordem=j.waypoints.map((w,i)=>({i,p:w.waypoint_index})).filter(x=>x.i>0).sort((a,b)=>a.p-b.p).map(x=>st[x.i-1].id);
   r.geo=j.trips[0].geometry.coordinates.map(c=>[c[1],c[0]]);r.km=j.trips[0].distance/1000;r.min=j.trips[0].duration/60;
  }catch(e){r.ordem=tspLocal(start,st);toast('Serviço de rotas indisponível: ordem calculada pela menor distância em linha reta.',5000)}
- db.rota=r;save();$('#bOtim').disabled=false;render();toast('Rota pronta: '+r.ordem.length+' parada(s)'+(r.km!=null?', '+r.km.toFixed(1).replace('.',',')+' km':'')+'. Aviso de chegada ligado.');window.scrollTo({top:0,behavior:'smooth'});
+ db.rota=r;save();if(window.Nuvem&&Nuvem.perfil)Nuvem.rota(r);$('#bOtim').disabled=false;render();toast('Rota pronta: '+r.ordem.length+' parada(s)'+(r.km!=null?', '+r.km.toFixed(1).replace('.',',')+' km':'')+'. Aviso de chegada ligado.');window.scrollTo({top:0,behavior:'smooth'});
 }
 
 /* ---------- GPS / chegada ---------- */
@@ -512,8 +517,8 @@ let me=null,watch=null;const avisados=new Set();
 function gpsTxt(){$('#gps').textContent=watch!=null?(me?'GPS ±'+Math.round(me.acc)+' m':'Buscando GPS...'):'GPS off';$('#gps').classList.toggle('on',watch!=null)}
 function monitor(){
  if(!navigator.geolocation)return toast('Este aparelho não oferece localização.');
- if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;$('#bMon').textContent='Aviso de chegada';$('#bMon').classList.remove('ok');gpsTxt();toast('Aviso de chegada desligado.');return}
- watch=navigator.geolocation.watchPosition(p=>{me={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};gpsTxt();setMe();chegada();if(view==='rota'&&!$('#ov').classList.contains('on')&&Date.now()-(monitor._t||0)>20000){monitor._t=Date.now();renderRotaLeve()}},e=>toast('GPS: '+e.message,5000),{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+ if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;$('#bMon').textContent='Aviso de chegada';$('#bMon').classList.remove('ok');gpsTxt();if(window.Nuvem&&Nuvem.perfil)Nuvem.fimRota();toast('Aviso de chegada desligado.');return}
+ watch=navigator.geolocation.watchPosition(p=>{me={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};gpsTxt();setMe();chegada();if(window.Nuvem&&Nuvem.perfil)Nuvem.posicao(me);if(view==='rota'&&!$('#ov').classList.contains('on')&&Date.now()-(monitor._t||0)>20000){monitor._t=Date.now();renderRotaLeve()}},e=>toast('GPS: '+e.message,5000),{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
  $('#bMon').textContent='Aviso ligado';$('#bMon').classList.add('ok');gpsTxt();
 }
 function renderRotaLeve(){const y=window.scrollY;const m=map;map=null;renderRota();map=m;window.scrollTo(0,y)}
@@ -530,7 +535,7 @@ const waze=n=>n.lat!=null?'https://waze.com/ul?ll='+n.lat+','+n.lng+'&navigate=y
 /* ---------- render ---------- */
 function badges(){const H=hoje();const r=db.notas.filter(n=>n.status==='pendente'&&n.proxima&&n.proxima.data<=H).length;const a=db.notas.filter(n=>situacao(n).apta||(n.status==='positiva'&&!n.certidao)).length;const s=(el,v)=>{el.textContent=v;el.hidden=!v};s($('#bdgR'),r);s($('#bdgL'),a)}
 function render(){
- badges();$('#secRisco').style.display=isGestor(user)?'':'none';
+ badges();$('#secRisco').style.display=isGestor(user)?'':'none';if(window.Nuvem&&Nuvem.perfil)$('#bZerar').style.display='none';
  $('#raioTxt').textContent=db.cfg.raio;$('#hsub').textContent=user?(w=>w.length>1?w[0]+' '+w[w.length-1]:w[0])(user.nome.split(' '))+' · '+user.cargo:'Oficial: '+(db.cfg.oficial||'—');
  if(view==='rota')renderRota();if(view==='lista')renderLista();if(view==='config'){fillCfg();renderUsuarios()}
 }
@@ -583,7 +588,7 @@ function bindActs(el){el.querySelectorAll('a[href]').forEach(x=>x.addEventListen
  if(a==='neg')emitirNegativa(n);
  if(a==='edit'){editId=id;fillForm(n);show('nova')}
  if(a==='pick'){pick=id;show('rota');toast('Toque no mapa no local exato do endereço.',6000)}
-if(a==='del'){if(!isGestor(user))return toast('Somente o Oficial ou o gestor pode excluir notificações.');if(await ask('Excluir a notificação do protocolo '+n.protocolo+'? Esta ação não pode ser desfeita.')){(n.scans||[]).forEach(x=>IDB.del(x.id).catch(()=>{}));db.notas=db.notas.filter(x=>x.id!==id);auditar('Exclusão de notificação','Protocolo '+n.protocolo+' · '+n.nome+' · '+n.tentativas.length+' tentativa(s)');save();render()}}
+if(a==='del'){if(!isGestor(user))return toast('Somente o Oficial ou o gestor pode excluir notificações.');if(await ask('Excluir a notificação do protocolo '+n.protocolo+'? Esta ação não pode ser desfeita.')){(n.scans||[]).forEach(x=>IDB.del(x.id).catch(()=>{}));db.notas=db.notas.filter(x=>x.id!==id);if(window.Nuvem&&Nuvem.perfil)Nuvem.excluir(id);auditar('Exclusão de notificação','Protocolo '+n.protocolo+' · '+n.nome+' · '+n.tentativas.length+' tentativa(s)');save();render()}}
 })}
 
 /* ---------- formulário ---------- */
@@ -822,7 +827,7 @@ function formScan(n,novo){
  $('#sc').scrollIntoView({behavior:'smooth'});
  const lista=async()=>{const el=$('#s_list');if(!el)return;const its=await Promise.all(n.scans.map(async x=>[x,await IDB.get(x.id).catch(()=>null)]));el.innerHTML=its.map(([x,img],i)=>'<figure><img src="'+(img||'')+'" alt="Página '+(i+1)+'"><figcaption>'+(i+1)+'. '+esc(x.tipo)+'</figcaption><button type="button" data-id="'+x.id+'" aria-label="Remover página">×</button></figure>').join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(!(await ask('Remover esta página digitalizada?')))return;await IDB.del(b.dataset.id).catch(()=>{});const rm=n.scans.find(x=>x.id===b.dataset.id);n.scans=n.scans.filter(x=>x.id!==b.dataset.id);logar(n,'Página digitalizada removida',rm?rm.tipo:'');save();lista()})};
- const add=async files=>{for(const f of files){toast('Processando página...');const img=await digitalizar(f,$('#s_fx').checked);if(!img){toast('Não foi possível ler a imagem.');continue}const id='sc_'+uid();try{await IDB.put(id,img)}catch(e){toast('Sem espaço para guardar a imagem neste aparelho.',5000);continue}n.scans.push({id,tipo:$('#s_tipo').value,quando:new Date().toISOString(),por:user&&user.nome});logar(n,'Documento digitalizado',$('#s_tipo').value+' · página '+n.scans.length);save()}toast(n.scans.length+' página(s) digitalizada(s).');lista()};
+ const add=async files=>{for(const f of files){toast('Processando página...');const img=await digitalizar(f,$('#s_fx').checked);if(!img){toast('Não foi possível ler a imagem.');continue}const id='sc_'+uid();try{await IDB.put(id,img)}catch(e){toast('Sem espaço para guardar a imagem neste aparelho.',5000);continue}if(window.Nuvem&&Nuvem.perfil)Nuvem.anexo(n.id,id,img);n.scans.push({id,tipo:$('#s_tipo').value,quando:new Date().toISOString(),por:user&&user.nome});logar(n,'Documento digitalizado',$('#s_tipo').value+' · página '+n.scans.length);save()}toast(n.scans.length+' página(s) digitalizada(s).');lista()};
  $('#s_cam').onchange=e=>{add([...e.target.files]);e.target.value=''};
  $('#s_gal').onchange=e=>{add([...e.target.files]);e.target.value=''};
  $('#s_ok').onclick=async()=>{if(novo){if(!n.scans.length&&!(await ask('Nenhum documento digitalizado. Gerar a certidão assim mesmo?')))return;emitir(n,'positiva')}else{$('#ov').classList.remove('on');certidao(n)}};
@@ -931,6 +936,7 @@ $('#bDemo').onclick=()=>{
 };
 
 $('#bReset').onclick=async()=>{
+ if(window.Nuvem&&Nuvem.perfil){if(!(await ask('Limpar os dados guardados NESTE aparelho e sair? Os dados do servidor não são afetados.')))return;for(const n of db.notas)for(const x of n.scans||[])await IDB.del(x.id).catch(()=>{});try{localStorage.removeItem(KEY);localStorage.removeItem('rtd-fila')}catch(e){}await Nuvem.sair();location.reload();return}
  if(!isGestor(user))return toast('Somente o gestor pode reiniciar o app.');
  if(!(await ask('Reiniciar o app do zero? Apaga notificações, digitalizações, funcionários, registros e configurações deste aparelho. Faça backup antes. Não pode ser desfeito.')))return;
  $('#ovc').innerHTML='<div class="hd"><h2 style="margin:0">Confirme com seu PIN</h2><button class="x" id="xClose" aria-label="Fechar">×</button></div><form id="fRst" class="g" autocomplete="off"><label class="full">PIN de '+esc(user.nome)+'<input id="rs_p" type="password" inputmode="numeric" maxlength="8"></label><button class="btn bad full" type="submit">Apagar tudo e reiniciar</button></form>';
@@ -950,7 +956,21 @@ $('#usrNovoF').innerHTML=formUsr();
 $('#usrNovo').onsubmit=e=>{e.preventDefault();if(!isGestor(user))return;const u=lerFormUsr('#usrNovo');if(!u)return;db.usuarios.push(u);auditar('Cadastro de funcionário',u.nome+' · '+u.cargo);save();$('#usrNovo').reset();toast('Funcionário cadastrado.');renderUsuarios()};
 $('#bSair').onclick=sair;
 $('#bLogAud').onclick=()=>{const a=db.auditoria;$('#ovc').innerHTML='<div class="hd"><h2 style="margin:0">Registro geral do sistema</h2><button class="x" id="xClose" aria-label="Fechar">×</button></div><p class="m">'+a.length+' evento(s) · '+(logIntegro(a)?'<span class="pill ok">cadeia íntegra</span>':'<span class="pill bad">cadeia alterada</span>')+'</p><div class="hist">'+a.slice().reverse().slice(0,300).map(e=>'<div><b>'+br(dIso(e.em))+' '+hm(e.em)+'</b> · '+esc(e.nome)+'<br>'+esc(e.acao)+(e.det?' <span class="m">· '+esc(e.det)+'</span>':'')+'</div>').join('')+'</div>';$('#ov').classList.add('on');$('#xClose').onclick=fechar};
-initMap();resetForm();user=sessao();if(!user)telaLogin();render();
+initMap();resetForm();
+async function bootNuvem(){
+ $('#lgOf').textContent=db.cfg.serventia+' · Oficial: '+(db.cfg.oficial||'');$('#login').classList.add('on');
+ try{await Nuvem.init()}catch(e){$('#loginBox').innerHTML='<h2>Sem conexão</h2><p>Para entrar é preciso internet (login com 2 fatores). Verifique a conexão.</p><button class="btn p" id="bTenta">Tentar de novo</button>';$('#bTenta').onclick=()=>location.reload();return}
+ const p=await Nuvem.telaAuth($('#loginBox'),{cargos:CARGOS});
+ user={id:p.id,nome:p.nome,cpf:p.cpf,cargo:p.cargo,gestor:p.gestor};$('#login').classList.remove('on');render();
+ Nuvem.aoMudarFila=n=>{const el=$('#sync');el.hidden=!n;el.textContent=n+' a enviar'};Nuvem.aoMudarFila(Nuvem.pendentes());
+ try{const rem=await Nuvem.puxar();const ids=new Set(rem.map(n=>n.id));const locais=db.notas.filter(n=>!ids.has(n.id)&&!n.exemplo);db.notas=rem;
+  if(locais.length){if(await ask('Há '+locais.length+' notificação(ões) que estão só neste aparelho. Enviar para o servidor?'))db.notas.push(...locais);else try{localStorage.setItem('rtd-locais-antigos',JSON.stringify(locais))}catch(e){}}
+  save();
+ }catch(e){toast('Sem conexão com o servidor: usando os dados guardados no aparelho.',5000)}
+ Nuvem.ouvir(['notas'],(t,pl)=>{const r=pl.new;if(!r||!r.id)return;Nuvem.recebida(r);if(r.excluida)db.notas=db.notas.filter(n=>n.id!==r.id);else{const i=db.notas.findIndex(n=>n.id===r.id);if(i>=0)db.notas[i]=r.dados;else db.notas.push(r.dados)}try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}if(!$('#ov').classList.contains('on')&&!$('#cert').classList.contains('on')&&view!=='nova')render()});
+ auditar('Entrada no sistema','login com 2 fatores');render();
+}
+if(window.Nuvem&&Nuvem.ativo)bootNuvem();else{user=sessao();if(!user)telaLogin();render();}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 window.__rtd={agendarProxima,situacao,tspLocal,db:()=>db,registrar,addD};
